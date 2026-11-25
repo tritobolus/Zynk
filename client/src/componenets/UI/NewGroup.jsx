@@ -6,6 +6,7 @@ import { SearchChats } from "../../config/SearchChats";
 
 import axios from "axios";
 import { BACKEND_URL } from "../../constants";
+import { Avatar } from "./Avatar";
 
 export const NewGroup = () => {
   const { users, userId, handleNewGroup, getGroups, loginUser, avatarShapeClass } = useCC();
@@ -89,12 +90,14 @@ export const NewGroup = () => {
               className="flex justify-between items-center gap-x-4 hover:bg-sidebar-hover p-1 rounded-xl hover:cursor-pointer transition-all duration-100"
             >
               <div className="relative flex justify-center items-center gap-x-2">
-                <img
+                <Avatar
                   src={user.profileImage}
-                  alt=""
-                  className={`h-10 w-10 object-cover border border-border-color ${avatarShapeClass}`}
+                  name={user.username}
+                  className="h-10 w-10"
+                  shapeClass={avatarShapeClass}
+                  borderClass="border border-border-color"
                 />
-                <p className="text-lg font-semibold text-center">
+                <p className="text-base font-medium text-center">
                   {user.username}
                 </p>
               </div>

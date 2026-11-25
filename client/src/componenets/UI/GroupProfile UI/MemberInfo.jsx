@@ -5,6 +5,7 @@ import { MdOutlineAdminPanelSettings } from "react-icons/md";
 import axios from "axios";
 import { BACKEND_URL } from "../../../constants";
 import { useCC } from "../../../context/Context";
+import { Avatar } from "../Avatar";
 
 export const MemberInfo = ({ member, setShowInfo, group }) => {
   const { loginUser, getGroups } = useCC();
@@ -100,10 +101,13 @@ export const MemberInfo = ({ member, setShowInfo, group }) => {
 
       {/* Profile */}
       <div className="flex items-center gap-4">
-        <img
-          className="h-14 w-14 object-cover rounded-full border"
+        <Avatar
+          className="h-14 w-14"
+          shapeClass="rounded-full"
+          borderClass="border border-primary"
           src={member?.profileImage}
-          alt="profile"
+          name={member?.username}
+          textClass="text-xl"
         />
         <div>
           <p className="text-lg font-semibold text-text-base">

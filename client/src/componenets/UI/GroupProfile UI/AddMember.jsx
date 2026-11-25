@@ -4,6 +4,7 @@ import { BACKEND_URL } from "../../../constants";
 
 import { useCC } from "../../../context/Context";
 import axios from "axios";
+import { Avatar } from "../Avatar";
 
 export const AddMember = ({ setIsAddAdmin, group }) => {
   const { users, getGroups } = useCC();
@@ -45,13 +46,14 @@ export const AddMember = ({ setIsAddAdmin, group }) => {
           {remainMembers.map((user) => (
             <div key={user._id} className="flex gap-x-2 justify-between ">
               <div className="flex gap-x-2">
-                <img
-                  className="h-10 w-10 rounded-full object-cover "
+                <Avatar
                   src={user.profileImage}
-                  alt="userImage"
+                  name={user.username}
+                  className="h-10 w-10"
+                  shapeClass="rounded-full"
                 />
 
-                <p className="text-xl font-semibold">{user.username}</p>
+                <p className="text-base font-medium">{user.username}</p>
               </div>
 
               <button

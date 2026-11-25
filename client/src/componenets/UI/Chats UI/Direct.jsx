@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { useCC } from "../../../context/Context";
 import { SearchChats } from "../../../config/SearchChats";
 import { IoCheckmarkDoneSharp } from "react-icons/io5";
+import { Avatar } from "../Avatar";
 
 export const Direct = ({ tabData, tab }) => {
   const {
@@ -114,13 +115,16 @@ export const Direct = ({ tabData, tab }) => {
                   setCurrentRightWindowType("private");
                 }}
                 key={user._id}
-                className={`flex items-center gap-x-3 hover:bg-sidebar-hover ${currentRightWindow === user._id && "bg-primary-light"} p-2 rounded-xl hover:cursor-pointer transition-all duration-100`}
+                className={`flex items-center gap-x-3 hover:bg-sidebar-hover ${
+                  currentRightWindow === user._id ? "bg-sidebar-active" : ""
+                } p-2 rounded-xl hover:cursor-pointer transition-all duration-100`}
               >
                 <div className="relative flex-shrink-0">
-                  <img
+                  <Avatar
                     src={user.profileImage}
-                    alt=""
-                    className={`h-12 w-12 object-cover overflow-hidden hover:scale-105 transition border border-primary ${avatarShapeClass}`}
+                    name={user.username}
+                    shapeClass={avatarShapeClass}
+                    className="h-12 w-12 text-base hover:scale-105 transition"
                   />
 
                   <div className="absolute top-8 right-0 flex items-center gap-2">
@@ -134,14 +138,14 @@ export const Direct = ({ tabData, tab }) => {
                   </div>
                 </div>
 
-                <div className="flex flex-col w-full font-medium">
-                  <div className="flex justify-between w-full">
-                    <p className={`text-lg font-semibold ${unreadCount > 0 ? "text-secondary font-bold" : "text-text-base"}`}>
+                <div className="flex flex-col w-full min-w-0">
+                  <div className="flex justify-between items-baseline w-full">
+                    <p className={`text-[15px] truncate ${unreadCount > 0 ? "font-semibold text-text-base" : "font-medium text-text-base"}`}>
                       {user.username}
                     </p>
 
                     {time && (
-                      <p className={`text-[12px] whitespace-nowrap mt-1 ${unreadCount > 0 ? "text-primary font-bold" : "text-text-muted"}`}>
+                      <p className={`text-[11px] whitespace-nowrap ml-2 shrink-0 ${unreadCount > 0 ? "text-primary font-medium" : "text-text-dim"}`}>
                         {time}
                       </p>
                     )}
@@ -149,14 +153,14 @@ export const Direct = ({ tabData, tab }) => {
 
                   {/* Last Message and Unread Badge */}
                   <div className="flex justify-between items-center w-full mt-0.5">
-                    <div className={`text-md flex items-center gap-x-1 ${unreadCount > 0 ? "font-semibold text-text-base" : "text-text-muted"}`}>
+                    <div className={`text-[13px] flex items-center gap-x-1 min-w-0 ${unreadCount > 0 ? "font-medium text-text-base" : "text-text-muted"}`}>
                       {isItemTyping ? (
-                        <span className="text-emerald-500 font-semibold italic">typing...</span>
+                        <span className="text-emerald-500 font-medium italic">typing...</span>
                       ) : (
                         <>
                           {chat && chat.lastMessageSenderId === userId && (
                             <IoCheckmarkDoneSharp
-                              className={`text-base flex-shrink-0 ${
+                              className={`text-sm shrink-0 ${
                                 isLastMessageSeen ? "text-seen-tick" : "text-text-muted"
                               }`}
                             />
@@ -169,7 +173,7 @@ export const Direct = ({ tabData, tab }) => {
                     </div>
 
                     {unreadCount > 0 && (
-                      <span className="bg-emerald-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center ml-2 shadow-sm">
+                      <span className="bg-primary text-white text-[11px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center ml-2 shrink-0">
                         {unreadCount}
                       </span>
                     )}

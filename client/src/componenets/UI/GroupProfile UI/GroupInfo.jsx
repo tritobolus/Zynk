@@ -5,6 +5,7 @@ import { SlOptionsVertical } from "react-icons/sl";
 
 import { AddMember } from "./AddMember";
 import { MemberInfo } from "./MemberInfo";
+import { Avatar } from "../Avatar";
 
 export const GroupInfo = ({ group, admin }) => {
   const { onlineUsers, userId, users, loginUser } = useCC();
@@ -51,10 +52,11 @@ export const GroupInfo = ({ group, admin }) => {
                     className="flex justify-between items-center hover:cursor-pointer "
                   >
                     <div className="flex gap-x-3 items-center">
-                      <img
+                      <Avatar
                         src={memberUser?.profileImage}
-                        alt=""
-                        className="h-10 w-10 object-cover rounded-full"
+                        name={memberUser?.username}
+                        className="h-10 w-10"
+                        shapeClass="rounded-full"
                       />
 
                       <div className="flex flex-col justify-center">

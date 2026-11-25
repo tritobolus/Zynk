@@ -1,5 +1,6 @@
 import React from "react";
 import { IoClose, IoTrashOutline } from "react-icons/io5";
+import { Avatar } from "../Avatar";
 
 export const ReactionDetailsModal = ({
   message,
@@ -77,13 +78,11 @@ export const ReactionDetailsModal = ({
                 className="flex items-center justify-between p-2 rounded-lg hover:bg-sidebar-hover transition"
               >
                 <div className="flex items-center gap-x-3">
-                  <img
-                    src={
-                      reactant?.profileImage ||
-                      "https://cdn-icons-png.flaticon.com/512/149/149071.png"
-                    }
-                    alt={reactant?.username || "User"}
-                    className="w-9 h-9 rounded-full object-cover"
+                  <Avatar
+                    src={reactant?.profileImage}
+                    name={reactant?.username || "User"}
+                    className="w-9 h-9"
+                    shapeClass="rounded-full"
                   />
                   <div>
                     <p className="text-sm font-semibold">

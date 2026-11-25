@@ -70,11 +70,7 @@ export const VoicePlayer = ({ audioUrl, isMyMessage }) => {
       <button
         type="button"
         onClick={togglePlay}
-        className={`w-9 h-9 rounded-full flex justify-center items-center flex-shrink-0 transition active:scale-95 shadow-sm cursor-pointer ${
-          isMyMessage
-            ? "bg-white text-primary hover:bg-primary-light"
-            : "bg-primary text-white hover:bg-primary-dark"
-        }`}
+        className="w-9 h-9 rounded-full flex justify-center items-center flex-shrink-0 transition active:scale-95 shadow-xs cursor-pointer bg-primary text-white hover:bg-primary-hover"
       >
         {isPlaying ? (
           <IoPause size={16} />
@@ -95,9 +91,7 @@ export const VoicePlayer = ({ audioUrl, isMyMessage }) => {
             onChange={handleSeek}
             className="w-full h-1.5 rounded-lg appearance-none cursor-pointer focus:outline-none"
             style={{
-              background: `linear-gradient(to right, ${
-                isMyMessage ? "#ffffff" : "var(--primary)"
-              } ${progressPercent}%, rgba(255,255,255,0.3) ${progressPercent}%)`,
+              background: `linear-gradient(to right, var(--primary) ${progressPercent}%, #e2e8f0 ${progressPercent}%)`,
             }}
           />
         </div>

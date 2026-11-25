@@ -23,7 +23,7 @@ const groupSchema = new mongoose.Schema(
 
     bio: {
       type: String,
-      default: "Welcome to DevTalk group :)",
+      default: "Welcome to Zynk group :)",
     },
     profileImage: {
       type: String,

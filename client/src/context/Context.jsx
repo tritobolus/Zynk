@@ -76,13 +76,6 @@ export const ContextProvider = ({ children }) => {
     getLastChats();
   }, [userId]);
 
-  // Apply theme class to :root whenever loginUser changes
-  useEffect(() => {
-    const themes = ["theme-violet", "theme-midnight", "theme-emerald", "theme-ocean", "theme-sunset"];
-    themes.forEach((t) => document.documentElement.classList.remove(t));
-    const userTheme = loginUser?.theme || "violet";
-    document.documentElement.classList.add(`theme-${userTheme}`);
-  }, [loginUser?.theme]);
 
   // for dropdown
   const handleNewGroup = () => {

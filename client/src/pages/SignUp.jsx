@@ -41,7 +41,7 @@ export const SignUp = () => {
       setOTP(res.data.OTP);
     } catch (error) {
       setOTPLoading(false);
-      alert(error.response.data.message);
+      alert(error.response?.data?.message || error.message || "Failed to send OTP");
     }
   };
 
@@ -68,41 +68,41 @@ export const SignUp = () => {
       if (res.status == 200) alert("User registered!");
       navigate("/signin");
     } catch (error) {
-      alert(error.response.data.message);
+      alert(error.response?.data?.message || error.message || "Failed to register user");
     }
   };
 
   if (auth === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-400">
+      <div className="min-h-screen flex items-center justify-center bg-app-bg text-text-muted">
         Loading...
       </div>
     );
   }
 
-  const inputBase = `w-full px-3.5 py-2.5 text-sm rounded-lg border border-gray-200 bg-gray-50
-    focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none transition`;
+  const inputBase = `w-full px-3.5 py-2.5 text-sm rounded-lg border border-border-color bg-input-bg text-text-base
+    focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary-subtle outline-none transition`;
   const disabledClass = `opacity-45 cursor-not-allowed`;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+    <div className="min-h-screen flex items-center justify-center bg-app-bg p-6">
       <form
         onSubmit={handleSubmit}
-        className="bg-white w-full max-w-sm rounded-2xl border border-gray-100 p-10 flex flex-col gap-8"
+        className="bg-surface w-full max-w-sm rounded-2xl border border-border-color shadow-sm p-10 flex flex-col gap-8"
       >
         {/* Header */}
         <div>
-          <div className="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center text-white font-medium text-lg mb-3">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white font-medium text-lg mb-3 shadow-xs">
             Z
           </div>
-          <h1 className="text-2xl font-medium text-gray-900">Create account</h1>
-          <p className="text-sm text-gray-500 mt-1">Join Zynk — it only takes a minute</p>
+          <h1 className="text-2xl font-semibold text-text-base">Create account</h1>
+          <p className="text-sm text-text-muted mt-1">Join Zynk — it only takes a minute</p>
         </div>
 
         <div className="flex flex-col gap-4">
           {/* Email */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-gray-500">Email</label>
+            <label className="text-xs font-medium text-text-muted">Email</label>
             <div className="flex gap-2">
               <input
                 type="email"
@@ -113,14 +113,14 @@ export const SignUp = () => {
               />
               {!OTP && !emailVerify && (
                 OTPLoading ? (
-                  <div className="w-9 h-9 border-2 border-purple-200 border-t-purple-600 rounded-full animate-spin self-center" />
+                  <div className="w-9 h-9 border-2 border-primary-subtle border-t-primary rounded-full animate-spin self-center" />
                 ) : (
                   <button
                     type="button"
                     onClick={() => getOTP(email)}
                     disabled={!email}
-                    className="px-3 py-2.5 text-sm font-medium text-purple-600 border border-purple-300 rounded-lg
-                      hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                    className="px-3 py-2.5 text-sm font-medium text-primary border border-primary-subtle rounded-lg
+                      hover:bg-primary-light disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                   >
                     Get OTP
                   </button>
@@ -134,14 +134,14 @@ export const SignUp = () => {
                   type="text"
                   placeholder="Enter OTP"
                   onChange={(e) => setUserOTP(e.target.value)}
-                  className="w-28 px-3 py-2 text-sm rounded-lg border border-gray-200 bg-gray-50
-                    focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none transition"
+                  className="w-28 px-3 py-2 text-sm rounded-lg border border-border-color bg-input-bg text-text-base
+                    focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary-subtle outline-none transition"
                 />
                 <button
                   type="button"
                   onClick={verifyOTP}
-                  className="px-3 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg
-                    hover:bg-purple-700 transition"
+                  className="px-3 py-2 text-sm font-medium text-white bg-primary rounded-lg
+                    hover:bg-primary-hover transition cursor-pointer"
                 >
                   Verify
                 </button>
@@ -158,7 +158,7 @@ export const SignUp = () => {
 
           {/* Username */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-gray-500">Username</label>
+            <label className="text-xs font-medium text-text-muted">Username</label>
             <input
               type="text"
               placeholder="yourname"
@@ -170,7 +170,7 @@ export const SignUp = () => {
 
           {/* Password */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-gray-500">Password</label>
+            <label className="text-xs font-medium text-text-muted">Password</label>
             <input
               type="password"
               placeholder="••••••••"
@@ -182,7 +182,7 @@ export const SignUp = () => {
 
           {/* Confirm Password */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-gray-500">Confirm password</label>
+            <label className="text-xs font-medium text-text-muted">Confirm password</label>
             <input
               type="password"
               placeholder="••••••••"
@@ -194,16 +194,16 @@ export const SignUp = () => {
 
           <button
             type="submit"
-            className="mt-1 py-2.5 bg-purple-600 hover:bg-purple-700 active:scale-[0.98]
-              text-white text-sm font-medium rounded-lg transition-all"
+            className="mt-1 py-2.5 bg-primary hover:bg-primary-hover active:scale-[0.98]
+              text-white text-sm font-medium rounded-lg transition-all shadow-xs cursor-pointer"
           >
             Sign up
           </button>
         </div>
 
-        <p className="text-center text-sm text-gray-400">
+        <p className="text-center text-sm text-text-dim">
           Already have an account?{" "}
-          <Link to="/signin" className="text-purple-600 font-medium hover:underline">
+          <Link to="/signin" className="text-primary font-medium hover:underline">
             Sign in
           </Link>
         </p>

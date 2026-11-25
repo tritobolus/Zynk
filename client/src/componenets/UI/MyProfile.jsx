@@ -6,6 +6,7 @@ import axios from "axios";
 
 import { useCC } from "../../context/Context";
 import { BACKEND_URL } from "../../constants";
+import { Avatar } from "./Avatar";
 
 export const MyProfile = ({ setProfile }) => {
   const { onlineUsers, userId, loginUser, setLoginUser, getUsers, avatarShapeClass } = useCC();
@@ -104,10 +105,13 @@ export const MyProfile = ({ setProfile }) => {
         {/* Profile Image & Name */}
         <div className="flex flex-col items-center gap-y-2">
           <div className="relative flex flex-col leading-tight">
-            <img
+            <Avatar
               src={loginUser?.profileImage}
-              alt=""
-              className={`h-40 w-40 border border-primary object-cover overflow-hidden ${avatarShapeClass}`}
+              name={loginUser?.username}
+              className="h-40 w-40"
+              shapeClass={avatarShapeClass}
+              borderClass="border border-primary"
+              textClass="text-5xl font-bold"
             />
             <div className="absolute top-29 right-2 flex items-center gap-2">
               <span
@@ -122,6 +126,22 @@ export const MyProfile = ({ setProfile }) => {
         <div className="flex flex-col gap-y-2">
           <p className="text-primary text-md font-semibold">Choose Avatar</p>
           <div className="flex flex-wrap gap-3 items-center">
+            {/* Blank Avatar / Initials Option */}
+            <button
+              type="button"
+              onClick={() => handleSelectAvatar("")}
+              title="Blank Initial Avatar"
+              className={`relative h-12 w-12 flex items-center justify-center border-2 transition ${avatarShapeClass} ${
+                !loginUser?.profileImage
+                  ? "border-primary bg-primary-subtle text-primary font-bold scale-105 shadow-md"
+                  : "border-border-color bg-gray-100 hover:scale-105 text-text-muted"
+              }`}
+            >
+              <span className="text-sm font-semibold">
+                {loginUser?.username?.trim() ? loginUser.username.trim()[0].toUpperCase() : "A"}
+              </span>
+            </button>
+
             {/* Default Avatars */}
             {defaultAvatars.map((av) => (
               <button

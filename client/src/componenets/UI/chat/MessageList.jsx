@@ -1,7 +1,7 @@
 import React from "react";
 import { MessageItem } from "./MessageItem";
 
-const MessageSkeleton = ({ darkmode }) => (
+const MessageSkeleton = () => (
   <div className="animate-pulse space-y-4 px-2 py-4">
     <div className="flex justify-start">
       <div className="h-10 w-48 bg-surface-2 rounded-xl"></div>
@@ -46,10 +46,10 @@ const isSameDay = (dateA, dateB) => {
   );
 };
 
-const DateDivider = ({ label, darkmode }) => (
+const DateDivider = ({ label }) => (
   <div className="flex items-center justify-center my-4">
     <div
-      className="px-4 py-1 rounded-full text-xs font-semibold shadow-sm bg-surface text-text-muted border border-border-color"
+      className="px-4 py-1 rounded-full text-xs font-semibold shadow-xs bg-surface text-text-muted border border-border-color"
     >
       {label}
     </div>
@@ -79,10 +79,10 @@ export const MessageList = ({
   return (
     <div
       ref={chatRef}
-      className="hide-scrollbar flex-1 overflow-y-auto px-4 py-4 space-y-1 bg-chat-bg transition-all duration-500"
+      className="hide-scrollbar flex-1 overflow-y-auto px-4 py-4 space-y-1 bg-chat-bg transition-all duration-300"
     >
       {messageLoading ? (
-        <MessageSkeleton darkmode={loginUser?.darkmode} />
+        <MessageSkeleton />
       ) : filteredMessages.length === 0 ? (
         <p className="text-center py-10 text-sm text-text-muted">
           {searchMessageQuery ? "No messages match your search." : "You haven't started conversation yet"}
@@ -101,7 +101,6 @@ export const MessageList = ({
               {showDivider && (
                 <DateDivider
                   label={getDateLabel(message.createdAt)}
-                  darkmode={loginUser?.darkmode}
                 />
               )}
               <MessageItem

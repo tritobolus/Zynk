@@ -7,6 +7,7 @@ import axios from "axios";
 import { BACKEND_URL } from "../../../constants";
 import { socket } from "../../../socket/socket";
 import { playSendSound } from "../../../utils/sound";
+import { Avatar } from "../Avatar";
 
 export const ForwardModal = ({ messageToForward, onClose }) => {
   const { users, groups, userId, loginUser, setLastPrivateChats, setLastGroupChats } = useCC();
@@ -217,13 +218,11 @@ export const ForwardModal = ({ messageToForward, onClose }) => {
                   }`}
                 >
                   <div className="flex items-center gap-x-3">
-                    <img
-                      src={
-                        target.image ||
-                        "https://cdn-icons-png.flaticon.com/512/149/149071.png"
-                      }
-                      alt={target.name}
-                      className="w-10 h-10 rounded-full object-cover"
+                    <Avatar
+                      src={target.image}
+                      name={target.name}
+                      className="w-10 h-10"
+                      shapeClass="rounded-full"
                     />
                     <div>
                       <p className="font-semibold text-sm">{target.name}</p>

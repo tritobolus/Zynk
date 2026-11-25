@@ -10,6 +10,7 @@ import { CgUnblock } from "react-icons/cg";
 import { useCC } from "../../../context/Context";
 import axios from "axios";
 import { BACKEND_URL } from "../../../constants";
+import { Avatar } from "../Avatar";
 
 export const ChatHeader = ({
   user,
@@ -115,10 +116,11 @@ export const ChatHeader = ({
         onClick={() => setShowProfile(!showProfile)}
         className="flex items-center gap-x-2 hover:cursor-pointer"
       >
-        <img
+        <Avatar
           src={user?.profileImage}
-          alt=""
-          className={`h-12 w-12 object-cover overflow-hidden hover:scale-105 transition border border-primary ${avatarShapeClass}`}
+          name={currentRightWindowType === "private" ? user?.username : user?.groupName}
+          shapeClass={avatarShapeClass}
+          className="h-12 w-12 text-base hover:scale-105 transition"
         />
         <div className="flex flex-col leading-tight">
           <p

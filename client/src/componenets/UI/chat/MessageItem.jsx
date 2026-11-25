@@ -25,8 +25,8 @@ const linkifyText = (text, isMyMessage) => {
           rel="noopener noreferrer"
           className={`underline break-all font-medium ${
             isMyMessage
-              ? "text-white hover:text-gray-200"
-              : "text-blue-600 hover:text-blue-800"
+              ? "text-primary hover:text-primary-dark"
+              : "text-primary hover:text-primary-dark"
           }`}
         >
           {part}
@@ -209,11 +209,11 @@ export const MessageItem = ({
               ? `relative max-w-xs flex flex-col ${
                   isMyMessage ? "items-end mr-2" : "items-start ml-2"
                 } ${prevMessage?.senderId !== message.senderId ? "mt-2" : ""}`
-              : `relative shadow text-sm max-w-xs ${
+              : `relative shadow-sm text-sm max-w-xs ${
                   message.isMedia
-                    ? "p-1.5 bg-primary text-white mr-2"
+                    ? "p-1.5 bg-bubble-out mr-2"
                     : isMyMessage
-                    ? "bg-primary text-white mr-2 px-4 py-2 pb-2 pr-14"
+                    ? "bg-bubble-out text-bubble-out-text mr-2 px-4 py-2 pb-2 pr-14"
                     : "bg-bubble-in text-bubble-in-text ml-2 px-4 py-2 pr-14 pb-2"
                 } ${bubbleShape} ${prevMessage?.senderId !== message.senderId ? "mt-2" : ""}`
           }
@@ -222,7 +222,7 @@ export const MessageItem = ({
           {message.isForwarded && (
             <div
               className={`flex items-center gap-x-1 text-[11px] italic font-medium mb-1 ${
-                isMyMessage ? "text-primary-light/80" : "text-text-muted"
+                isMyMessage ? "text-text-muted" : "text-text-muted"
               }`}
             >
               <IoArrowRedo className="text-xs" />
@@ -248,7 +248,7 @@ export const MessageItem = ({
               </div>
               {/* Small Timestamp Pill */}
               <div className={`mt-1 px-2.5 py-0.5 rounded-full text-[9px] flex items-center gap-x-1 shadow-xs ${
-                isMyMessage ? "bg-primary text-white" : "bg-bubble-in text-bubble-in-text"
+                isMyMessage ? "bg-bubble-out text-bubble-out-text" : "bg-bubble-in text-bubble-in-text"
               }`}>
                 <span>
                   {new Date(message.createdAt).toLocaleTimeString([], {
@@ -262,10 +262,10 @@ export const MessageItem = ({
                       currentRightWindowType === "group"
                         ? isGroupAllSeen
                           ? "text-seen-tick"
-                          : "text-white/60"
+                          : "text-text-dim"
                         : message.isSeen
                         ? "text-seen-tick"
-                        : "text-white/60"
+                        : "text-text-dim"
                     }`}
                   />
                 )}
@@ -279,7 +279,7 @@ export const MessageItem = ({
               <img
                 src={message.message}
                 alt="attachment"
-                className="w-full max-h-64 object-cover rounded-lg transition duration-300 border border-primary/40"
+                className="w-full max-h-64 object-cover rounded-lg transition duration-300"
               />
               <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/10 transition" />
               <div className="absolute bottom-1.5 right-1.5 bg-black/55 backdrop-blur-xs text-white text-[9px] px-2 py-0.5 rounded-md flex items-center gap-x-1 shadow-sm">
@@ -315,7 +315,7 @@ export const MessageItem = ({
             <div
               className={`absolute top-0 rounded-t-md h-3 w-5 ${
                 message.senderId === userId
-                  ? `bg-primary rounded-l-xl mr-2 ${
+                  ? `bg-bubble-out rounded-l-xl mr-2 ${
                       messages[index - 1] && messages[index - 1].senderId === userId
                         ? "hidden"
                         : "-right-4 rounded-br-3xl"
@@ -335,7 +335,7 @@ export const MessageItem = ({
             <div className="absolute bottom-0 right-2 flex items-center gap-x-1">
               <p
                 className={`text-[9px] ${
-                  isMyMessage ? "text-white/70" : "text-text-muted"
+                  isMyMessage ? "text-text-muted" : "text-text-dim"
                 }`}
               >
                 {new Date(message.createdAt).toLocaleTimeString([], {
@@ -349,10 +349,10 @@ export const MessageItem = ({
                     currentRightWindowType === "group"
                       ? isGroupAllSeen
                         ? "text-seen-tick"
-                        : "text-white/40"
+                        : "text-text-dim"
                       : message.isSeen
                       ? "text-seen-tick"
-                      : "text-white/40"
+                      : "text-text-dim"
                   }`}
                 />
               )}

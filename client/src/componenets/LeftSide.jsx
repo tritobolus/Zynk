@@ -16,6 +16,7 @@ import { NewGroup } from "./UI/NewGroup";
 import { Chats } from "./UI/Chats";
 import { Settings } from "./UI/Settings";
 import { Users } from "./UI/Users";
+import { Avatar } from "./UI/Avatar";
 
 export const LeftSide = () => {
   const {
@@ -60,27 +61,29 @@ export const LeftSide = () => {
         <div className="flex flex-col gap-y-5 mx-5  my-2 mb-0 ">
 
           {/* upper section */}
-          <div className="  flex justify-between items-center flex-shrink-0 mb-1">
+          <div className="  flex justify-between items-center shrink-0 mb-1">
             <div className="flex gap-x-3 justify-center  items-center">
               <div
                 onClick={() => setProfile(!profile)}
-                className="relative bg-surface-2 w-12 rounded-r-4xl rounded-l-2xl flex flex-col leading-tight hover:cursor-pointer z-10"
+                className="relative bg-surface-2 w-14 rounded-r-4xl rounded-l-2xl flex flex-col leading-tight hover:cursor-pointer z-10"
               >
-                <img
+                <Avatar
                   src={loginUser?.profileImage}
-                  alt=""
-                  className="h-8 w-8 object-cover rounded-full -ml-2 border border-primary"
+                  name={loginUser?.username}
+                  className="h-8 w-8 text-xs -ml-2 shrink-0"
+                  shapeClass="rounded-full"
+                  borderClass="border border-primary"
                 />
                 {!profile && (
                   <IoIosArrowDropdownCircle
                     size={14}
-                    className="absolute top-[10px] right-1 text-text-muted"
+                    className="absolute top-2.5 right-1 text-text-muted"
                   />
                 )}
                 {profile && (
                   <IoIosArrowDropupCircle
                     size={14}
-                    className="absolute top-[10px] right-1 text-text-muted"
+                    className="absolute top-2.5 right-1.5 text-text-muted"
                   />
                 )}
               </div>
@@ -104,9 +107,9 @@ export const LeftSide = () => {
 
             <div
               onClick={() => handleDropdown()}
-              className="hover:cursor-pointer rounded-full p-2 text-primary active:bg-surface-2 transition-all duration-200 -mr-2"
+              className="hover:cursor-pointer rounded-full p-2 text-primary hover:bg-sidebar-hover active:bg-surface-2 transition-all duration-200 -mr-2"
             >
-              <SlOptionsVertical className="text-voilet-700" />
+              <SlOptionsVertical className="text-primary" />
             </div>
           </div>
         </div>
@@ -131,12 +134,14 @@ export const LeftSide = () => {
                       setCurrentRightWindow(current._id);
                       setCurrentRightWindowType("private");
                     }}
-                    className="relative my-1 "
+                    className="relative my-1"
                   >
-                    <img
-                      key={user}
+                    <Avatar
                       src={current.profileImage}
-                      className={`w-9 h-9 object-cover border border-primary ${avatarShapeClass}`}
+                      name={current.username}
+                      className="w-9 h-9 text-xs"
+                      shapeClass={avatarShapeClass}
+                      borderClass="border border-primary"
                     />
                     <div className="absolute bottom-1 border border-sidebar -right-[1px] h-2 w-2 rounded-full bg-green-500"></div>
                   </div>

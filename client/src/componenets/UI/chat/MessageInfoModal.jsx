@@ -3,6 +3,7 @@ import { IoClose, IoCheckmarkDoneSharp, IoTimeOutline } from "react-icons/io5";
 import { useCC } from "../../../context/Context";
 import axios from "axios";
 import { BACKEND_URL } from "../../../constants";
+import { Avatar } from "../Avatar";
 
 export const MessageInfoModal = ({ message, group, onClose }) => {
   const { users, loginUser } = useCC();
@@ -110,13 +111,11 @@ export const MessageInfoModal = ({ message, group, onClose }) => {
                 <div className="space-y-2">
                   {readByUsers.map((user) => (
                     <div key={user._id} className="flex items-center gap-x-3 py-1">
-                      <img
-                        src={
-                          user.profileImage ||
-                          "https://cdn-icons-png.flaticon.com/512/149/149071.png"
-                        }
-                        alt={user.username}
-                        className="w-9 h-9 rounded-full object-cover"
+                      <Avatar
+                        src={user.profileImage}
+                        name={user.username}
+                        className="w-9 h-9"
+                        shapeClass="rounded-full"
                       />
                       <p className="text-sm font-medium">{user.username}</p>
                       <IoCheckmarkDoneSharp className="ml-auto text-blue-500 text-base" />
@@ -143,13 +142,11 @@ export const MessageInfoModal = ({ message, group, onClose }) => {
                 <div className="space-y-2">
                   {notReadByUsers.map((user) => (
                     <div key={user._id} className="flex items-center gap-x-3 py-1">
-                      <img
-                        src={
-                          user.profileImage ||
-                          "https://cdn-icons-png.flaticon.com/512/149/149071.png"
-                        }
-                        alt={user.username}
-                        className="w-9 h-9 rounded-full object-cover"
+                      <Avatar
+                        src={user.profileImage}
+                        name={user.username}
+                        className="w-9 h-9"
+                        shapeClass="rounded-full"
                       />
                       <p className="text-sm font-medium">{user.username}</p>
                       <IoCheckmarkDoneSharp className="ml-auto text-text-dim text-base" />

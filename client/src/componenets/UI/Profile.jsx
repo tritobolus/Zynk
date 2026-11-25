@@ -9,6 +9,7 @@ import { CgUnblock } from "react-icons/cg";
 import axios from "axios";
 import { BACKEND_URL } from "../../constants";
 import { useEffect } from "react";
+import { Avatar } from "./Avatar";
 
 export const Profile = ({ setShowProfile, user }) => {
   const { onlineUsers, userId, users, loginUser, avatarShapeClass } = useCC();
@@ -54,10 +55,11 @@ export const Profile = ({ setShowProfile, user }) => {
 
         <div className="flex flex-col items-center gap-y-2">
           <div className="relative flex flex-col leading-tight">
-            <img
+            <Avatar
               src={user.profileImage}
-              alt=""
-              className={`h-40 w-40 object-cover overflow-hidden border border-primary ${avatarShapeClass}`}
+              name={user.username}
+              shapeClass={avatarShapeClass}
+              className="h-40 w-40 text-5xl"
             />
             <div className="absolute top-29 right-2 flex items-center gap-2">
               <span

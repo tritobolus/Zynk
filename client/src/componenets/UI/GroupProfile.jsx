@@ -8,6 +8,7 @@ import { IoSettingsSharp } from "react-icons/io5";
 
 import { GroupInfo } from "./GroupProfile UI/GroupInfo";
 import { GroupSettings } from "./GroupProfile UI/GroupSettings";
+import { Avatar } from "./Avatar";
 
 export const GroupProfile = ({ setShowProfile, group }) => {
   const { users, loginUser, avatarShapeClass } = useCC();
@@ -28,11 +29,14 @@ export const GroupProfile = ({ setShowProfile, group }) => {
       </div>
 
       <div className="flex flex-col items-center gap-y-2">
-        <div className=" flex flex-col leading-tight">
-          <img
+        <div className="flex flex-col leading-tight">
+          <Avatar
             src={group.profileImage}
-            alt=""
-            className={`h-35 w-35 object-cover overflow-hidden border border-primary ${avatarShapeClass}`}
+            name={group.groupName}
+            className="h-35 w-35"
+            shapeClass={avatarShapeClass}
+            borderClass="border border-primary"
+            textClass="text-5xl font-bold"
           />
         </div>
         <div className="flex flex-col gap-y-1 justify-center items-center">

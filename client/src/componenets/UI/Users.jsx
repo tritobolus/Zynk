@@ -2,6 +2,7 @@ import React from "react";
 import { IoMdSearch } from "react-icons/io";
 
 import { useCC } from "../../context/Context";
+import { Avatar } from "./Avatar";
 
 export const Users = () => {
   const {
@@ -46,21 +47,22 @@ export const Users = () => {
             className="flex justify-between items-center hover:bg-sidebar-hover p-1 rounded-xl hover:cursor-pointer transition-all duration-100"
           >
             <div className="flex gap-x-3">
-              <div className="relative  leading-tight">
-                <img
+              <div className="relative leading-tight">
+                <Avatar
                   src={user.profileImage}
-                  alt=""
-                  className={`h-12 w-12 object-cover border border-primary ${avatarShapeClass}`}
+                  name={user.username}
+                  className="h-12 w-12"
+                  shapeClass={avatarShapeClass}
                 />
-                <div className="absolute top-8   right-0 flex items-center gap-2">
+                <div className="absolute top-8 right-0 flex items-center gap-2">
                   <span
-                    className={`h-3 w-3  rounded-full ${onlineUsers.includes(user._id) ? "bg-green-500 border-2 border-sidebar" : "bg-text-dim border-2 border-sidebar"}`}
+                    className={`h-3 w-3 rounded-full ${onlineUsers.includes(user._id) ? "bg-green-500 border-2 border-sidebar" : "bg-text-dim border-2 border-sidebar"}`}
                   ></span>
                 </div>
               </div>
               <div className="flex flex-col">
-                <p className="text-lg font-semibold">{user.username}</p>
-                <p className="text-sm">Bio: This is my bio</p>
+                <p className="text-base font-medium">{user.username}</p>
+                <p className="text-xs text-text-muted">{user.bio || "i'm using zynk"}</p>
               </div>
             </div>
             {/* <button className="rounded  bg-violet-700 text-white">Add to chat</button> */}
