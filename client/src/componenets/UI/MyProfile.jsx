@@ -102,7 +102,7 @@ export const MyProfile = () => {
 
   return (
     <>
-      <div className="flex flex-col pt-18 gap-y-6 rounded text-text-base bg-sidebar h-screen p-4 py-6 overflow-y-auto hide-scrollbar transition-all duration-500">
+      <div className="flex flex-col pt-18 gap-y-6 rounded text-text-base bg-sidebar h-dvh p-4 py-6 overflow-y-auto hide-scrollbar transition-all duration-500">
         {/* Profile Image & Name */}
         <div className="flex flex-col items-center gap-y-2">
           <div className="relative flex flex-col leading-tight">

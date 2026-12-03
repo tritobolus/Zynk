@@ -49,6 +49,7 @@ export const ContextProvider = ({ children }) => {
   const [newGroup, setNewGroup] = useState(false);
   const [settings, setSettings] = useState(false);
   const [dropDown, setDropDown] = useState(false);
+  const [myProfileOpen, setMyProfileOpen] = useState(false);
 
   // search query
   const [query, setQuery] = useState("");
@@ -180,6 +181,8 @@ export const ContextProvider = ({ children }) => {
         handleSettings,
         settings,
         setSettings,
+        myProfileOpen,
+        setMyProfileOpen,
         loginUser,
         setLoginUser,
         groups,

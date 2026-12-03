@@ -16,7 +16,7 @@ export const GroupProfile = ({ setShowProfile, group }) => {
   const [tab, setTab] = useState("info");
 
   return (
-    <div className="flex flex-col gap-y-3 text-text-base bg-sidebar h-screen w-85 shadow-2xl p-4 py-6 transition-all duration-500">
+    <div className="flex flex-col gap-y-3 text-text-base bg-sidebar h-dvh w-full md:shadow-2xl p-4 py-6 transition-all duration-500">
       <div className="flex justify-between items-center">
         <p className="font-bold text-lg">
           Group {tab === "info" ? "Info" : "Settings"}

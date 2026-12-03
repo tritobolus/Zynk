@@ -125,7 +125,13 @@ export const NewGroup = () => {
         <Button
           type="button"
           variant="secondary"
-          onClick={() => handleNewGroup()}
+          onClick={() => {
+            if (window.innerWidth < 768 && window.history.state?.zynkView === "overlay") {
+              window.history.back();
+            } else {
+              handleNewGroup();
+            }
+          }}
           className="bg-surface-2 hover:bg-sidebar-hover text-text-base rounded-xl px-8 h-11 cursor-pointer"
         >
           Cancel

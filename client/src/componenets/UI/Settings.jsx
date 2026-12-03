@@ -98,7 +98,13 @@ export const Settings = () => {
           type="button"
           variant="ghost"
           size="sm"
-          onClick={handleSettings}
+          onClick={() => {
+            if (window.innerWidth < 768 && window.history.state?.zynkView === "overlay") {
+              window.history.back();
+            } else {
+              handleSettings();
+            }
+          }}
           className="flex items-center gap-1 text-sm text-text-muted hover:text-text-base hover:bg-sidebar-hover cursor-pointer"
         >
           <IoIosArrowBack size={16} /> Back

@@ -147,7 +147,7 @@ useEffect(() => {
 
   return (
     <>
-      <div className="h-screen relative">
+      <div className="h-dvh relative overflow-hidden">
         <Body />
         {loginUser && loginUser.isProfileSetupCompleted === false && (
           <FirstLoginModal />
