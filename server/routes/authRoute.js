@@ -1,6 +1,6 @@
 import express from "express";
 import otpGenerator from "otp-generator";
-import sgMail from "@sendgrid/mail";
+import nodemailer from "nodemailer";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import verifyUser from "../middleware/verifyUser.js";
@@ -107,11 +107,17 @@ router.get("/verifyEmail", async (req, res) => {
 
     console.log(otp);
 
-    // Initialize SendGrid with API key
-    sgMail.setApiKey(process.env.SEND_GRID_API);
+    // Initialize Gmail Transporter
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
 
-    await sgMail.send({
-      from: process.env.EMAIL_USER,
+    await transporter.sendMail({
+      from: `"Zynk" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: "Verify Your Email - OTP Code",
       text: `Your OTP code is ${otp}. It will expire in 10 minutes.`,
@@ -154,12 +160,12 @@ router.get("/verifyEmail", async (req, res) => {
   `,
     });
 
-    console.log("OTP email sent via SendGrid to:", email);
+    console.log("OTP email sent via Gmail SMTP to:", email);
 
-    return res.status(200).json({ mssage: "OTP sent", OTP: otp });
+    return res.status(200).json({ message: "OTP sent", OTP: otp });
   } catch (error) {
-    console.log(error);
-    return res.status(500).json({ mssage: "Internal Server Error" });
+    console.log("Error sending OTP email:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 });
 

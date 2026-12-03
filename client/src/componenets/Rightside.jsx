@@ -1,12 +1,12 @@
 import { useCC } from "../context/Context";
 import { useEffect, useState, useRef } from "react";
 import axios from "axios";
+import { toast } from "sonner";
 
 import { BACKEND_URL } from "../constants";
 import { socket } from "../socket/socket";
 import { Profile } from "./UI/Profile";
 import { GroupProfile } from "./UI/GroupProfile";
-import { Emoji } from "./UI/Emoji_Picker/Emoji";
 import { Loading } from "./UI/Loading";
 import { RightSideTemp } from "./UI/RightSideTemp";
 
@@ -182,7 +182,7 @@ export const Rightside = ({ setShowProfile, showProfile }) => {
         .includes(userId?.toString());
 
       if (!isMember) {
-        alert("You are no longer in this group");
+        toast.error("You are no longer in this group");
         return;
       }
     }
@@ -664,7 +664,7 @@ export const Rightside = ({ setShowProfile, showProfile }) => {
         currentRightWindowType === "group" &&
         currentRightWindow === groupId
       ) {
-        alert("You were removed from this group");
+        toast.info("You were removed from this group");
 
         setCurrentRightWindow(null);
         setCurrentRightWindowType(null);
@@ -761,9 +761,9 @@ export const Rightside = ({ setShowProfile, showProfile }) => {
     loginUser?.blockedBy?.includes(user?._id);
 
   return (
-    <div className="relative h-screen">
+    <div className="relative h-dvh">
       {user ? (
-        <div className="bg-chat-bg flex flex-col justify-between h-screen">
+        <div className="bg-chat-bg flex flex-col justify-between h-dvh">
           {/* HEADER */}
           <ChatHeader
             user={user}
@@ -777,6 +777,15 @@ export const Rightside = ({ setShowProfile, showProfile }) => {
             setIsSearchOpen={setIsSearchOpen}
             searchMessageQuery={searchMessageQuery}
             setSearchMessageQuery={setSearchMessageQuery}
+            onBack={() => {
+              if (window.innerWidth < 768 && window.history.state?.zynkView === "chat") {
+                window.history.back();
+              } else {
+                setShowProfile(false);
+                setCurrentRightWindow("");
+                setCurrentRightWindowType("");
+              }
+            }}
           />
 
           {/* CHAT AREA */}
@@ -838,11 +847,6 @@ export const Rightside = ({ setShowProfile, showProfile }) => {
         {profile && currentRightWindowType === "group" && (
           <GroupProfile setProfile={setProfile} group={user} />
         )}
-      </div>
-
-      {/* EMOJI PICKER */}
-      <div className="absolute bottom-16 right-20">
-        {isEmoji && <Emoji setMessage={setMessage} />}
       </div>
 
       {/* FORWARD MESSAGE MODAL */}

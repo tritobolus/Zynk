@@ -1,33 +1,37 @@
 import React, { useState } from "react";
 import { useCC } from "../../context/Context";
 import { IoMdSearch } from "react-icons/io";
-
+import { toast } from "sonner";
 import { SearchChats } from "../../config/SearchChats";
-
 import axios from "axios";
 import { BACKEND_URL } from "../../constants";
+import { Avatar } from "./Avatar";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export const NewGroup = () => {
-  const { users, userId, handleNewGroup, getGroups, loginUser, avatarShapeClass } = useCC();
-  const [groupName, setGroupName] = useState();
+  const { users, userId, handleNewGroup, getGroups, avatarShapeClass } = useCC();
+  const [groupName, setGroupName] = useState("");
   const [selectedUsers, setSelectedUsers] = useState([]);
-
   const [query, setQuery] = useState("");
 
-  const handleSelectUser = (userId) => {
+  const handleSelectUser = (targetUserId) => {
     setSelectedUsers((prev) => {
-      if (prev.includes(userId)) {
-        return prev.filter((id) => id !== userId); // remove
+      if (prev.includes(targetUserId)) {
+        return prev.filter((id) => id !== targetUserId);
       } else {
-        return [...prev, userId]; // add
+        return [...prev, targetUserId];
       }
     });
   };
 
-  const handleCreateGroup = async() => {
-    if(!groupName || selectedUsers.length <1){
-      alert("Group name & members are required!")
-      return
+  const handleCreateGroup = async () => {
+    if (!groupName || selectedUsers.length < 1) {
+      toast.error("Group name & members are required!");
+      return;
     }
     try {
       const groupData = {
@@ -35,98 +39,111 @@ export const NewGroup = () => {
         superAdminId: userId,
         members: selectedUsers,
       };
-      const res = await axios.post(BACKEND_URL + "/group/create", groupData);
-
-
-      console.log(res)
-      getGroups(); //what is the problem with this?  sying it's not a function 
-      handleNewGroup()
-
+      await axios.post(BACKEND_URL + "/group/create", groupData);
+      toast.success("Group created!");
+      getGroups();
+      handleNewGroup();
     } catch (error) {
       console.log(error);
+      toast.error("Failed to create group");
     }
   };
 
   const filteredUsers = query
-      ? SearchChats(users, query).map((r) => r.item)
-      : users;
-  
-  
+    ? SearchChats(users, query).map((r) => r.item)
+    : users;
 
   return (
-    <>
-      <div className="p-5 flex flex-col gap-y-2 h-dvh bg-sidebar text-text-base">
-        <h1 className="text-center text-xl ">New Group</h1>
-        <div className="flex flex-col">
-          <label htmlFor="groupname" className="text-sm text-text-muted">
-            Group Name
-          </label>
-          <input
-            name="groupname"
-            type="text"
-            placeholder="Enter group name"
-            onChange={(e) => setGroupName(e.target.value)}
-            className="px-2 py-2 bg-input-bg text-text-base rounded-xl border border-border-color focus:outline-none focus:border-primary"
-          />
-        </div>
-        <div className="relative">
-          <input
-            type="text"
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search users..."
-            className="px-2 py-2 pl-8 bg-input-bg text-text-base rounded-xl border border-border-color focus:outline-none focus:border-primary w-full"
-          />
-          <IoMdSearch
-            size={20}
-            className="absolute top-3 left-2 text-text-dim"
-          />
-        </div>
+    <div className="p-5 flex flex-col gap-y-3 h-dvh bg-sidebar text-text-base">
+      <h1 className="text-center text-xl font-semibold">New Group</h1>
 
-        <div className="flex flex-col  flex-1 overflow-y-auto hide-scrollbar">
-          {filteredUsers.filter((user) => user._id !== userId).map((user) => (
-            <div
-              key={user._id}
-              className="flex justify-between items-center gap-x-4 hover:bg-sidebar-hover p-1 rounded-xl hover:cursor-pointer transition-all duration-100"
-            >
-              <div className="relative flex justify-center items-center gap-x-2">
-                <img
-                  src={user.profileImage}
-                  alt=""
-                  className={`h-10 w-10 object-cover border border-border-color ${avatarShapeClass}`}
-                />
-                <p className="text-lg font-semibold text-center">
-                  {user.username}
-                </p>
-              </div>
-
-              <div className="flex justify-end">
-                <input
-                  onChange={() => handleSelectUser(user._id)}
-                  type="checkbox"
-                  className=""
-                />
-              </div>
-            </div>
-          ))}
-          
-         
-        </div>
-
-        <div className="flex justify-between px-2">
-          <button
-            onClick={() => handleNewGroup()}
-            className="bg-surface-2 hover:bg-sidebar-hover hover:cursor-pointer rounded-xl px-8 py-3 text-text-base transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={() => handleCreateGroup()}
-            className="bg-primary text-white hover:cursor-pointer rounded-xl px-8 py-3 hover:bg-primary-dark active:scale-95 transition-all duration-200"
-          >
-            Create
-          </button>
-        </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="groupname" className="text-sm text-text-muted">
+          Group Name
+        </Label>
+        <Input
+          id="groupname"
+          name="groupname"
+          type="text"
+          placeholder="Enter group name"
+          onChange={(e) => setGroupName(e.target.value)}
+          className="h-10 bg-input-bg text-text-base rounded-xl border-border-color focus-visible:border-primary focus-visible:ring-primary-subtle"
+        />
       </div>
-    </>
+
+      <div className="relative">
+        <Input
+          type="text"
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search users..."
+          className="h-10 pl-8 bg-input-bg text-text-base rounded-xl border-border-color focus-visible:border-primary focus-visible:ring-primary-subtle w-full"
+        />
+        <IoMdSearch
+          size={20}
+          className="absolute top-2.5 left-2 text-text-dim pointer-events-none"
+        />
+      </div>
+
+      <ScrollArea className="flex-1 min-h-0">
+        <div className="flex flex-col gap-y-1 pr-2">
+          {filteredUsers
+            .filter((user) => user._id !== userId)
+            .map((user) => {
+              const isChecked = selectedUsers.includes(user._id);
+              return (
+                <div
+                  key={user._id}
+                  onClick={() => handleSelectUser(user._id)}
+                  className="flex justify-between items-center gap-x-4 hover:bg-sidebar-hover p-1.5 rounded-xl hover:cursor-pointer transition-all duration-100"
+                >
+                  <div className="relative flex justify-center items-center gap-x-2">
+                    <Avatar
+                      src={user.profileImage}
+                      name={user.username}
+                      className="h-10 w-10"
+                      shapeClass={avatarShapeClass}
+                      borderClass="border border-border-color"
+                    />
+                    <p className="text-base font-medium text-center">
+                      {user.username}
+                    </p>
+                  </div>
+
+                  <Checkbox
+                    checked={isChecked}
+                    onCheckedChange={() => handleSelectUser(user._id)}
+                    onClick={(e) => e.stopPropagation()}
+                    className="data-[state=checked]:bg-primary data-[state=checked]:border-primary cursor-pointer"
+                  />
+                </div>
+              );
+            })}
+        </div>
+      </ScrollArea>
+
+      <div className="flex justify-between px-2 pt-2">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            if (window.innerWidth < 768 && window.history.state?.zynkView === "overlay") {
+              window.history.back();
+            } else {
+              handleNewGroup();
+            }
+          }}
+          className="bg-surface-2 hover:bg-sidebar-hover text-text-base rounded-xl px-8 h-11 cursor-pointer"
+        >
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          onClick={() => handleCreateGroup()}
+          className="bg-primary text-white rounded-xl px-8 h-11 hover:bg-primary-hover active:scale-95 transition-all duration-200 cursor-pointer"
+        >
+          Create
+        </Button>
+      </div>
+    </div>
   );
 };

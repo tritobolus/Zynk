@@ -92,22 +92,6 @@ router.patch("/changeActiveStatus", async (req, res) => {
   }
 });
 
-router.patch("/changeDarkMode", async (req, res) => {
-  try {
-    const { userId, currentDarkMode } = req.body;
-    const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      { darkmode: !currentDarkMode }, // field to update
-      { new: true }, // return updated document
-    );
-
-    res.status(200).json({ message: "Darkmode changed", updatedUser });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Faild to change darkmode" });
-  }
-});
-
 router.patch("/changeProfileImage", async (req, res) => {
   try {
     const { imageUrl, userId } = req.body;
@@ -139,24 +123,6 @@ router.patch("/changeGroupProfileImage", async (req, res) => {
   }
 });
 
-router.patch("/changeTheme", async (req, res) => {
-  try {
-    const { userId, theme } = req.body;
-    const validThemes = ["violet", "midnight", "emerald", "ocean", "sunset"];
-    if (!validThemes.includes(theme)) {
-      return res.status(400).json({ message: "Invalid theme" });
-    }
-    const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      { theme },
-      { new: true }
-    );
-    res.status(200).json({ message: "Theme updated", updatedUser });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Failed to change theme" });
-  }
-});
 
 router.get("/defaultAvatars", async (req, res) => {
   try {
@@ -192,7 +158,7 @@ router.post("/addCustomAvatar", async (req, res) => {
 router.patch("/selectAvatar", async (req, res) => {
   try {
     const { userId, imageUrl } = req.body;
-    if (!imageUrl) {
+    if (imageUrl === undefined || imageUrl === null) {
       return res.status(400).json({ message: "imageUrl is required" });
     }
     const updatedUser = await User.findByIdAndUpdate(
@@ -246,7 +212,7 @@ router.post("/deleteCustomAvatar", async (req, res) => {
     let newProfileImage = user.profileImage;
     if (user.profileImage === avatarToDelete.url) {
       const defaultAv = await DefaultAvatar.findOne({});
-      newProfileImage = defaultAv ? defaultAv.url : "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix";
+      newProfileImage = defaultAv ? defaultAv.url : "";
     }
 
     // 4. Update the user document
@@ -282,6 +248,62 @@ router.patch("/changeAvatarShape", async (req, res) => {
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Failed to change avatar shape" });
+  }
+});
+
+router.post("/completeOnboarding", async (req, res) => {
+  try {
+    const { userId, bio, profileImage, avatarShape, customAvatar } = req.body;
+    if (!userId) {
+      return res.status(400).json({ message: "User ID is required" });
+    }
+
+    const updateFields = {
+      isProfileSetupCompleted: true,
+    };
+
+    if (bio !== undefined) updateFields.bio = bio;
+    if (profileImage !== undefined) updateFields.profileImage = profileImage;
+    if (avatarShape !== undefined) {
+      const validShapes = ["wobbly", "circle", "squircle", "blob2", "teardrop"];
+      if (validShapes.includes(avatarShape)) {
+        updateFields.avatarShape = avatarShape;
+      }
+    }
+
+    const updateQuery = { $set: updateFields };
+    if (customAvatar && customAvatar.url && customAvatar.publicId) {
+      updateQuery.$push = { customAvatars: customAvatar };
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(userId, updateQuery, { new: true });
+    res.status(200).json({ message: "Onboarding completed", updatedUser });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Failed to complete onboarding" });
+  }
+});
+
+router.post("/skipOnboarding", async (req, res) => {
+  try {
+    const { userId } = req.body;
+    if (!userId) {
+      return res.status(400).json({ message: "User ID is required" });
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      {
+        isProfileSetupCompleted: true,
+        profileImage: "",
+        bio: "i'm using zynk",
+      },
+      { new: true }
+    );
+    res.status(200).json({ message: "Onboarding skipped", updatedUser });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Failed to skip onboarding" });
   }
 });
 

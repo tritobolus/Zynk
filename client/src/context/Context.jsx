@@ -49,6 +49,7 @@ export const ContextProvider = ({ children }) => {
   const [newGroup, setNewGroup] = useState(false);
   const [settings, setSettings] = useState(false);
   const [dropDown, setDropDown] = useState(false);
+  const [myProfileOpen, setMyProfileOpen] = useState(false);
 
   // search query
   const [query, setQuery] = useState("");
@@ -76,13 +77,6 @@ export const ContextProvider = ({ children }) => {
     getLastChats();
   }, [userId]);
 
-  // Apply theme class to :root whenever loginUser changes
-  useEffect(() => {
-    const themes = ["theme-violet", "theme-midnight", "theme-emerald", "theme-ocean", "theme-sunset"];
-    themes.forEach((t) => document.documentElement.classList.remove(t));
-    const userTheme = loginUser?.theme || "violet";
-    document.documentElement.classList.add(`theme-${userTheme}`);
-  }, [loginUser?.theme]);
 
   // for dropdown
   const handleNewGroup = () => {
@@ -187,6 +181,8 @@ export const ContextProvider = ({ children }) => {
         handleSettings,
         settings,
         setSettings,
+        myProfileOpen,
+        setMyProfileOpen,
         loginUser,
         setLoginUser,
         groups,

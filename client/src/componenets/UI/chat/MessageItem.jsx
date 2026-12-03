@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import {
   IoCheckmarkDoneSharp,
   IoArrowRedoOutline,
@@ -11,8 +11,20 @@ import { VoicePlayer } from "./VoicePlayer";
 import { ImageModal } from "./ImageModal";
 import { MessageInfoModal } from "./MessageInfoModal";
 import { ReactionDetailsModal } from "./ReactionDetailsModal";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-const linkifyText = (text, isMyMessage) => {
+const linkifyText = (text) => {
   if (!text) return "";
   const urlRegex = /(https?:\/\/[^\s]+)/g;
   return text.split(urlRegex).map((part, index) => {
@@ -23,11 +35,7 @@ const linkifyText = (text, isMyMessage) => {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className={`underline break-all font-medium ${
-            isMyMessage
-              ? "text-white hover:text-gray-200"
-              : "text-blue-600 hover:text-blue-800"
-          }`}
+          className="underline break-all font-medium text-primary hover:text-primary-dark"
         >
           {part}
         </a>
@@ -41,12 +49,12 @@ const isOnlyEmojis = (str) => {
   if (!str) return false;
   const cleanStr = str.replace(/\s+/g, "");
   if (!cleanStr) return false;
-  
-  // Exclude standard ASCII symbols/digits and alphabetic chars
+
   const hasNormalText = /[a-zA-Z0-9\p{L}]/u.test(cleanStr);
   if (hasNormalText) return false;
-  
-  const emojiRegex = /^(\p{Emoji_Presentation}|\p{Emoji_Modifier_Base}|\p{Emoji_Component}|\p{Extended_Pictographic})+$/u;
+
+  const emojiRegex =
+    /^(\p{Emoji_Presentation}|\p{Emoji_Modifier_Base}|\p{Emoji_Component}|\p{Extended_Pictographic})+$/u;
   return emojiRegex.test(cleanStr);
 };
 
@@ -59,6 +67,8 @@ const getEmojiCount = (str) => {
   }
   return Array.from(cleanStr).length;
 };
+
+const REACTION_EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 
 export const MessageItem = ({
   message,
@@ -74,37 +84,7 @@ export const MessageItem = ({
   const [selectedImage, setSelectedImage] = useState(null);
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [showReactionModal, setShowReactionModal] = useState(false);
-  const [showMenu, setShowMenu] = useState(false);
-  const menuRef = useRef(null);
   const [showReactions, setShowReactions] = useState(false);
-  const reactionsContainerRef = useRef(null);
-
-  // Close reactions popover when clicking outside
-  useEffect(() => {
-    if (!showReactions) return;
-    const handleOutsideClick = (e) => {
-      if (
-        reactionsContainerRef.current &&
-        !reactionsContainerRef.current.contains(e.target)
-      ) {
-        setShowReactions(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, [showReactions]);
-
-  // Close menu when clicking outside
-  useEffect(() => {
-    if (!showMenu) return;
-    const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setShowMenu(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [showMenu]);
 
   const prevMessage = messages[index - 1];
   const isMyMessage = message.senderId === userId;
@@ -131,14 +111,19 @@ export const MessageItem = ({
 
   const senderUser = users?.find((u) => u._id == message.senderId);
 
-  // Group blue ticks: all members (except sender) have seen the message
   const isGroupAllSeen = (() => {
-    if (currentRightWindowType !== "group" || !isMyMessage || !group?.members) return false;
+    if (
+      currentRightWindowType !== "group" ||
+      !isMyMessage ||
+      !group?.members
+    )
+      return false;
     const otherMembers = group.members.filter((id) => id !== userId);
     return otherMembers.every((id) => message.seenBy?.includes(id));
   })();
 
-  const emojiOnlyCheck = !message.isMedia && !message.isAudio && isOnlyEmojis(message.message);
+  const emojiOnlyCheck =
+    !message.isMedia && !message.isAudio && isOnlyEmojis(message.message);
   const emojiCount = emojiOnlyCheck ? getEmojiCount(message.message) : 0;
   const isEmojiOnly = emojiOnlyCheck && emojiCount <= 3;
 
@@ -154,6 +139,43 @@ export const MessageItem = ({
     ? Array.from(new Set(message.reactions.map((r) => r.emoji)))
     : [];
 
+  const reactionPopover = (sideAlign) => (
+    <Popover open={showReactions} onOpenChange={setShowReactions}>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            title="React"
+            className="opacity-0 group-hover:opacity-100 data-[popup-open]:opacity-100 transition-opacity rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
+          />
+        }
+      >
+        <IoHappyOutline size={15} />
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        align={sideAlign}
+        sideOffset={8}
+        className="w-auto bg-surface border border-border-color shadow-lg rounded-full py-1 px-2.5 flex flex-row gap-x-1.5"
+      >
+        {REACTION_EMOJIS.map((emoji) => (
+          <button
+            key={emoji}
+            onClick={() => {
+              onReactToMessage && onReactToMessage(message._id, emoji);
+              setShowReactions(false);
+            }}
+            className="text-base hover:scale-130 transition active:scale-95 duration-100 cursor-pointer"
+          >
+            {emoji}
+          </button>
+        ))}
+      </PopoverContent>
+    </Popover>
+  );
+
   return (
     <>
       <div
@@ -161,70 +183,44 @@ export const MessageItem = ({
           isMyMessage ? "justify-end" : "justify-start"
         } ${hasReactions ? "mb-3.5" : ""}`}
       >
-        {/* ── Incoming message: forward button on the LEFT of bubble ── */}
+        {/* Incoming message: forward button on the LEFT of bubble */}
         {!isMyMessage && (
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => onForwardMessage && onForwardMessage(message)}
             title="Forward"
-            className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
+            className="opacity-0 group-hover:opacity-100 transition-opacity rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
           >
             <IoArrowRedoOutline size={15} />
-          </button>
+          </Button>
         )}
 
-        {/* ── Outgoing message: reaction emoji picker on the LEFT of bubble ── */}
-        {isMyMessage && (
-          <div className="relative opacity-0 group-hover:opacity-100 transition-opacity" ref={reactionsContainerRef}>
-            <button
-              onClick={() => setShowReactions((prev) => !prev)}
-              title="React"
-              className="p-1.5 rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
-            >
-              <IoHappyOutline size={15} />
-            </button>
+        {/* Outgoing message: reaction emoji picker on the LEFT of bubble */}
+        {isMyMessage && reactionPopover("start")}
 
-            {showReactions && (
-              <div className="absolute bottom-full left-0 mb-2 z-40 bg-surface border border-border-color shadow-lg rounded-full py-1 px-2.5 flex gap-x-1.5 animate-fade-in">
-                {["👍", "❤️", "😂", "😮", "😢", "🙏"].map((emoji) => (
-                  <button
-                    key={emoji}
-                    onClick={() => {
-                      onReactToMessage && onReactToMessage(message._id, emoji);
-                      setShowReactions(false);
-                    }}
-                    className="text-base hover:scale-130 transition active:scale-95 duration-100 cursor-pointer"
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ── Message Bubble ── */}
+        {/* Message Bubble */}
         <div
           className={
             isEmojiOnly
               ? `relative max-w-xs flex flex-col ${
                   isMyMessage ? "items-end mr-2" : "items-start ml-2"
                 } ${prevMessage?.senderId !== message.senderId ? "mt-2" : ""}`
-              : `relative shadow text-sm max-w-xs ${
+              : `relative shadow-sm text-sm max-w-xs ${
                   message.isMedia
-                    ? "p-1.5 bg-primary text-white mr-2"
+                    ? "p-1.5 bg-bubble-out mr-2"
                     : isMyMessage
-                    ? "bg-primary text-white mr-2 px-4 py-2 pb-2 pr-14"
+                    ? "bg-bubble-out text-bubble-out-text mr-2 px-4 py-2 pb-2 pr-14"
                     : "bg-bubble-in text-bubble-in-text ml-2 px-4 py-2 pr-14 pb-2"
-                } ${bubbleShape} ${prevMessage?.senderId !== message.senderId ? "mt-2" : ""}`
+                } ${bubbleShape} ${
+                  prevMessage?.senderId !== message.senderId ? "mt-2" : ""
+                }`
           }
         >
           {/* Forwarded label */}
           {message.isForwarded && (
-            <div
-              className={`flex items-center gap-x-1 text-[11px] italic font-medium mb-1 ${
-                isMyMessage ? "text-primary-light/80" : "text-text-muted"
-              }`}
-            >
+            <div className="flex items-center gap-x-1 text-[11px] italic font-medium mb-1 text-text-muted">
               <IoArrowRedo className="text-xs" />
               <span>Forwarded</span>
             </div>
@@ -242,14 +238,16 @@ export const MessageItem = ({
           {/* Content */}
           {isEmojiOnly ? (
             <>
-              {/* Big Emojis */}
               <div className={`select-none leading-none select-all ${emojiSizeClass}`}>
                 {message.message}
               </div>
-              {/* Small Timestamp Pill */}
-              <div className={`mt-1 px-2.5 py-0.5 rounded-full text-[9px] flex items-center gap-x-1 shadow-xs ${
-                isMyMessage ? "bg-primary text-white" : "bg-bubble-in text-bubble-in-text"
-              }`}>
+              <div
+                className={`mt-1 px-2.5 py-0.5 rounded-full text-[9px] flex items-center gap-x-1 shadow-xs ${
+                  isMyMessage
+                    ? "bg-bubble-out text-bubble-out-text"
+                    : "bg-bubble-in text-bubble-in-text"
+                }`}
+              >
                 <span>
                   {new Date(message.createdAt).toLocaleTimeString([], {
                     hour: "2-digit",
@@ -262,10 +260,10 @@ export const MessageItem = ({
                       currentRightWindowType === "group"
                         ? isGroupAllSeen
                           ? "text-seen-tick"
-                          : "text-white/60"
+                          : "text-text-dim"
                         : message.isSeen
                         ? "text-seen-tick"
-                        : "text-white/60"
+                        : "text-text-dim"
                     }`}
                   />
                 )}
@@ -279,7 +277,7 @@ export const MessageItem = ({
               <img
                 src={message.message}
                 alt="attachment"
-                className="w-full max-h-64 object-cover rounded-lg transition duration-300 border border-primary/40"
+                className="w-full max-h-64 object-cover rounded-lg transition duration-300"
               />
               <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/10 transition" />
               <div className="absolute bottom-1.5 right-1.5 bg-black/55 backdrop-blur-xs text-white text-[9px] px-2 py-0.5 rounded-md flex items-center gap-x-1 shadow-sm">
@@ -307,7 +305,7 @@ export const MessageItem = ({
           ) : message.isAudio ? (
             <VoicePlayer audioUrl={message.message} isMyMessage={isMyMessage} />
           ) : (
-            <p className="break-words">{linkifyText(message.message, isMyMessage)}</p>
+            <p className="break-words">{linkifyText(message.message)}</p>
           )}
 
           {/* Bubble tail */}
@@ -315,8 +313,9 @@ export const MessageItem = ({
             <div
               className={`absolute top-0 rounded-t-md h-3 w-5 ${
                 message.senderId === userId
-                  ? `bg-primary rounded-l-xl mr-2 ${
-                      messages[index - 1] && messages[index - 1].senderId === userId
+                  ? `bg-bubble-out rounded-l-xl mr-2 ${
+                      messages[index - 1] &&
+                      messages[index - 1].senderId === userId
                         ? "hidden"
                         : "-right-4 rounded-br-3xl"
                     }`
@@ -335,7 +334,7 @@ export const MessageItem = ({
             <div className="absolute bottom-0 right-2 flex items-center gap-x-1">
               <p
                 className={`text-[9px] ${
-                  isMyMessage ? "text-white/70" : "text-text-muted"
+                  isMyMessage ? "text-text-muted" : "text-text-dim"
                 }`}
               >
                 {new Date(message.createdAt).toLocaleTimeString([], {
@@ -349,10 +348,10 @@ export const MessageItem = ({
                     currentRightWindowType === "group"
                       ? isGroupAllSeen
                         ? "text-seen-tick"
-                        : "text-white/40"
+                        : "text-text-dim"
                       : message.isSeen
                       ? "text-seen-tick"
-                      : "text-white/40"
+                      : "text-text-dim"
                   }`}
                 />
               )}
@@ -367,16 +366,21 @@ export const MessageItem = ({
                 if (currentRightWindowType === "group") {
                   setShowReactionModal(true);
                 } else {
-                  const myReaction = message.reactions.find((r) => r.senderId === userId);
+                  const myReaction = message.reactions.find(
+                    (r) => r.senderId === userId
+                  );
                   if (myReaction) {
-                    onReactToMessage && onReactToMessage(message._id, myReaction.emoji);
+                    onReactToMessage &&
+                      onReactToMessage(message._id, myReaction.emoji);
                   }
                 }
               }}
-              title={message.reactions.map((r) => {
-                const reactant = users.find((u) => u._id === r.senderId);
-                return `${reactant?.username || "Someone"} reacted ${r.emoji}`;
-              }).join("\n")}
+              title={message.reactions
+                .map((r) => {
+                  const reactant = users.find((u) => u._id === r.senderId);
+                  return `${reactant?.username || "Someone"} reacted ${r.emoji}`;
+                })
+                .join("\n")}
               className={`absolute -bottom-3.5 flex items-center gap-x-0.5 text-base select-none hover:scale-115 transition cursor-pointer z-20 drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)] ${
                 isMyMessage ? "left-2" : "right-2"
               }`}
@@ -393,82 +397,59 @@ export const MessageItem = ({
           )}
         </div>
 
-        {/* ── Incoming message: reaction emoji picker on the RIGHT of bubble ── */}
-        {!isMyMessage && (
-          <div className="relative opacity-0 group-hover:opacity-100 transition-opacity" ref={reactionsContainerRef}>
-            <button
-              onClick={() => setShowReactions((prev) => !prev)}
-              title="React"
-              className="p-1.5 rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
-            >
-              <IoHappyOutline size={15} />
-            </button>
+        {/* Incoming message: reaction emoji picker on the RIGHT of bubble */}
+        {!isMyMessage && reactionPopover("end")}
 
-            {showReactions && (
-              <div className="absolute bottom-full right-0 mb-2 z-40 bg-surface border border-border-color shadow-lg rounded-full py-1 px-2.5 flex gap-x-1.5 animate-fade-in">
-                {["👍", "❤️", "😂", "😮", "😢", "🙏"].map((emoji) => (
-                  <button
-                    key={emoji}
-                    onClick={() => {
-                      onReactToMessage && onReactToMessage(message._id, emoji);
-                      setShowReactions(false);
-                    }}
-                    className="text-base hover:scale-130 transition active:scale-95 duration-100 cursor-pointer"
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ── Outgoing message: option button on the RIGHT of bubble ── */}
+        {/* Outgoing message: option button on the RIGHT of bubble */}
         {isMyMessage && (
-          <div className="relative opacity-0 group-hover:opacity-100 transition-opacity" ref={menuRef}>
-            <button
-              onClick={() => setShowMenu((prev) => !prev)}
-              title="Options"
-              className="p-1.5 rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  title="Options"
+                  className="opacity-0 group-hover:opacity-100 data-[popup-open]:opacity-100 transition-opacity rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
+                />
+              }
             >
               <IoEllipsisVertical size={17} />
-            </button>
+            </DropdownMenuTrigger>
 
-            {/* Dropdown menu */}
-            {showMenu && (
-              <div className="absolute bottom-0 right-7 z-30 bg-surface shadow-lg rounded-xl py-1 w-44 border border-border-color text-sm text-text-base animate-fade-in">
-                <button
-                  onClick={() => {
-                    setShowMenu(false);
-                    onForwardMessage && onForwardMessage(message);
-                  }}
-                  className="flex items-center gap-x-2 w-full px-4 py-2.5 hover:bg-sidebar-hover transition cursor-pointer"
+            <DropdownMenuContent
+              align="end"
+              side="top"
+              className="w-44 rounded-xl bg-surface border-border-color text-text-base shadow-lg"
+            >
+              <DropdownMenuItem
+                onClick={() => onForwardMessage && onForwardMessage(message)}
+                className="gap-x-2 cursor-pointer"
+              >
+                <IoArrowRedoOutline size={16} className="text-text-muted" />
+                <span>Forward</span>
+              </DropdownMenuItem>
+
+              {currentRightWindowType === "group" && (
+                <DropdownMenuItem
+                  onClick={() => setShowInfoModal(true)}
+                  className="gap-x-2 cursor-pointer"
                 >
-                  <IoArrowRedoOutline size={16} className="text-gray-500" />
-                  Forward
-                </button>
-
-                {currentRightWindowType === "group" && (
-                  <button
-                    onClick={() => {
-                      setShowMenu(false);
-                      setShowInfoModal(true);
-                    }}
-                    className="flex items-center gap-x-2 w-full px-4 py-2.5 hover:bg-sidebar-hover transition cursor-pointer"
-                  >
-                    <IoInformationCircleOutline size={16} className="text-gray-500" />
-                    Message Info
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+                  <IoInformationCircleOutline size={16} className="text-text-muted" />
+                  <span>Message Info</span>
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
       {/* Image Lightbox */}
       {selectedImage && (
-        <ImageModal imageUrl={selectedImage} onClose={() => setSelectedImage(null)} />
+        <ImageModal
+          imageUrl={selectedImage}
+          onClose={() => setSelectedImage(null)}
+        />
       )}
 
       {/* Message Info Modal */}

@@ -5,6 +5,9 @@ import { MdOutlineAdminPanelSettings } from "react-icons/md";
 import axios from "axios";
 import { BACKEND_URL } from "../../../constants";
 import { useCC } from "../../../context/Context";
+import { Avatar } from "../Avatar";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 export const MemberInfo = ({ member, setShowInfo, group }) => {
   const { loginUser, getGroups } = useCC();
@@ -100,10 +103,13 @@ export const MemberInfo = ({ member, setShowInfo, group }) => {
 
       {/* Profile */}
       <div className="flex items-center gap-4">
-        <img
-          className="h-14 w-14 object-cover rounded-full border"
+        <Avatar
+          className="h-14 w-14"
+          shapeClass="rounded-full"
+          borderClass="border border-primary"
           src={member?.profileImage}
-          alt="profile"
+          name={member?.username}
+          textClass="text-xl"
         />
         <div>
           <p className="text-lg font-semibold text-text-base">
@@ -133,47 +139,43 @@ export const MemberInfo = ({ member, setShowInfo, group }) => {
         member._id !== group?.superAdminId && (
           <div className="flex flex-col gap-2 mt-2">
             {/* Make / Remove Admin */}
-            <button
-              className={` rounded-md text-sm font-medium transition-all duration-200 cursor-pointer
-      `}
-            >
-              {group.adminId.includes(member._id) ? (
-                <>
-                  <div
-                    onClick={() => removeAdmin(member._id, group._id)}
-                    className="flex items-center justify-center gap-2 px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-500"
-                  >
-                    <IoMdRemoveCircleOutline size={18} />
-                    <span>Remove as admin</span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div
-                    onClick={() => makeAdmin(member._id, group._id)}
-                    className="flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white"
-                  >
-                    <MdOutlineAdminPanelSettings size={18} />
-                    <span>Make as admin</span>
-                  </div>
-                </>
-              )}
-            </button>
+            {group.adminId.includes(member._id) ? (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => removeAdmin(member._id, group._id)}
+                className="flex items-center justify-center gap-2 px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 hover:text-red-600 cursor-pointer"
+              >
+                <IoMdRemoveCircleOutline size={18} />
+                <span>Remove as admin</span>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={() => makeAdmin(member._id, group._id)}
+                className="flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary-hover text-white cursor-pointer"
+              >
+                <MdOutlineAdminPanelSettings size={18} />
+                <span>Make as admin</span>
+              </Button>
+            )}
 
             {/* Remove Member */}
-            <button
+            <Button
+              type="button"
+              variant="ghost"
               onClick={() => removeMember(member._id, group._id)}
-              className="flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium bg-red-500/10 text-red-500 hover:bg-red-500/20 transition cursor-pointer"
+              className="flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium bg-red-500/10 text-red-500 hover:bg-red-500/20 hover:text-red-600 transition cursor-pointer"
             >
               <IoMdRemoveCircleOutline size={18} />
               <span>Remove from group</span>
-            </button>
+            </Button>
           </div>
         )}
       {member._id === group?.superAdminId && (
-        <p className="px-4 py-2 bg-green-500 text-white rounded items-center justify-center">
+        <Badge className="px-4 py-2 bg-green-500 text-white rounded justify-center h-auto">
           Creator of this group
-        </p>
+        </Badge>
       )}
     </div>
   );

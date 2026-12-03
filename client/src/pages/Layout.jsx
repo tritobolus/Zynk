@@ -1,6 +1,6 @@
 import React from "react";
 import { Body } from "../componenets/Body";
-// import { Body } from "../componenets/body";
+import { FirstLoginModal } from "../componenets/UI/FirstLoginModal";
 
 import { useCC } from "../context/Context";
 import { useEffect } from "react";
@@ -147,8 +147,11 @@ useEffect(() => {
 
   return (
     <>
-      <div className=" h-screen ">
+      <div className="h-dvh relative overflow-hidden">
         <Body />
+        {loginUser && loginUser.isProfileSetupCompleted === false && (
+          <FirstLoginModal />
+        )}
       </div>
     </>
   );

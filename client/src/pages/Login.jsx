@@ -1,8 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { toast } from "sonner";
 import { useCC } from "../context/Context";
 import { BACKEND_URL } from "../constants";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export const Login = () => {
   const [email, setEmail] = useState("");
@@ -24,10 +36,10 @@ export const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email || !password) return alert("All fields are required.");
+    if (!email || !password) return toast.error("All fields are required.");
     try {
-      const res = await axios.post(BACKEND_URL +
-        "/authentication/signin",
+      const res = await axios.post(
+        BACKEND_URL + "/authentication/signin",
         { email, password },
         { withCredentials: true }
       );
@@ -35,77 +47,85 @@ export const Login = () => {
       await getUsers();
       if (res.status === 200) navigate("/");
     } catch (error) {
-      alert(error?.response?.data?.message || "Sign in failed.");
+      toast.error(error?.response?.data?.message || "Sign in failed.");
     }
   };
 
   if (auth === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[--color-background-tertiary] text-text-muted">
+      <div className="min-h-screen flex items-center justify-center bg-app-bg text-text-muted">
         Loading...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[--color-background-tertiary] p-6">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white w-full max-w-sm rounded-2xl border border-gray-100 p-10 flex flex-col gap-8"
-      >
-        {/* Logo + heading */}
-        <div>
-          <div className="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center text-white font-medium text-lg mb-3">
-            Z
-          </div>
-          <h1 className="text-2xl font-medium text-gray-900">Welcome back</h1>
-          <p className="text-sm text-gray-500 mt-1">Sign in to your Zynk space</p>
-        </div>
+    <div className="min-h-screen flex items-center justify-center bg-app-bg p-6">
+      <Card className="w-full max-w-sm rounded-2xl border-border-color bg-surface shadow-sm p-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+          <CardHeader className="pb-0">
+            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white font-medium text-lg mb-3 shadow-xs">
+              Z
+            </div>
+            <CardTitle className="text-2xl font-semibold text-text-base">
+              Welcome back
+            </CardTitle>
+            <CardDescription className="text-sm text-text-muted">
+              Sign in to your Zynk space
+            </CardDescription>
+          </CardHeader>
 
-        {/* Fields */}
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="email" className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              onChange={(e) => setEmail(e.target.value)}
-              className="px-3.5 py-2.5 text-sm rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none transition"
-            />
-          </div>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label
+                htmlFor="email"
+                className="text-xs font-medium text-text-muted uppercase tracking-wide"
+              >
+                Email
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                onChange={(e) => setEmail(e.target.value)}
+                className="h-10 rounded-lg border-border-color bg-input-bg text-text-base focus-visible:bg-surface focus-visible:border-primary focus-visible:ring-primary-subtle"
+              />
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="password" className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              onChange={(e) => setPassword(e.target.value)}
-              className="px-3.5 py-2.5 text-sm rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none transition"
-            />
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <Label
+                htmlFor="password"
+                className="text-xs font-medium text-text-muted uppercase tracking-wide"
+              >
+                Password
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-10 rounded-lg border-border-color bg-input-bg text-text-base focus-visible:bg-surface focus-visible:border-primary focus-visible:ring-primary-subtle"
+              />
+            </div>
 
-          <button
-            type="submit"
-            className="mt-1 py-2.5 bg-purple-600 hover:bg-purple-700 active:scale-[0.98] text-white text-sm font-medium rounded-lg transition-all"
-          >
-            Sign in
-          </button>
-        </div>
+            <Button
+              type="submit"
+              className="mt-1 h-10 w-full bg-primary hover:bg-primary-hover active:scale-[0.98] text-white text-sm font-medium rounded-lg shadow-xs cursor-pointer"
+            >
+              Sign in
+            </Button>
+          </CardContent>
 
-        {/* Footer */}
-        <p className="text-center text-sm text-gray-400">
-          No account?{" "}
-          <Link to="/signup" className="text-purple-600 font-medium hover:underline">
-            Sign up
-          </Link>
-        </p>
-      </form>
+          <CardFooter className="justify-center pt-0">
+            <p className="text-center text-sm text-text-dim">
+              No account?{" "}
+              <Link to="/signup" className="text-primary font-medium hover:underline">
+                Sign up
+              </Link>
+            </p>
+          </CardFooter>
+        </form>
+      </Card>
     </div>
   );
 };

@@ -1,20 +1,31 @@
 import React, { useState } from "react";
-import { IoClose, IoSearch } from "react-icons/io5";
-import { IoArrowRedo } from "react-icons/io5";
+import { IoSearch, IoArrowRedo } from "react-icons/io5";
 import { useCC } from "../../../context/Context";
 import { SearchChats } from "../../../config/SearchChats";
 import axios from "axios";
 import { BACKEND_URL } from "../../../constants";
 import { socket } from "../../../socket/socket";
 import { playSendSound } from "../../../utils/sound";
+import { Avatar } from "../Avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export const ForwardModal = ({ messageToForward, onClose }) => {
-  const { users, groups, userId, loginUser, setLastPrivateChats, setLastGroupChats } = useCC();
+  const { users, groups, userId, setLastPrivateChats, setLastGroupChats } = useCC();
   const [query, setQuery] = useState("");
-  const [selectedTargets, setSelectedTargets] = useState([]); // [{ id, type }]
+  const [selectedTargets, setSelectedTargets] = useState([]);
   const [isSending, setIsSending] = useState(false);
 
-  // Combine users and groups for selection with keys compatible with SearchChats
   const allTargets = [
     ...users
       .filter((u) => u._id !== userId)
@@ -43,7 +54,6 @@ export const ForwardModal = ({ messageToForward, onClose }) => {
     if (selectedTargets.length === 0) return;
     setIsSending(true);
 
-    // Only mark as forwarded if message originated from someone else or was already forwarded
     const isForwardedFlag =
       messageToForward?.senderId !== userId || messageToForward?.isForwarded === true;
 
@@ -148,27 +158,18 @@ export const ForwardModal = ({ messageToForward, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex justify-center items-center p-4 animate-fade-in">
-      <div
-        className="w-full max-w-md rounded-2xl shadow-2xl flex flex-col h-[500px] overflow-hidden bg-surface text-text-base border border-border-color"
-      >
-        {/* Header */}
-        <div className="flex justify-between items-center px-5 py-4 border-b border-border-color">
-          <div className="flex items-center gap-x-2">
+    <Dialog open={!!messageToForward} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-md rounded-2xl p-0 gap-0 overflow-hidden bg-surface text-text-base border-border-color h-[500px] flex flex-col">
+        <DialogHeader className="px-5 py-4 border-b border-border-color">
+          <DialogTitle className="flex items-center gap-x-2 text-lg font-bold">
             <IoArrowRedo className="text-primary text-xl" />
-            <h2 className="text-lg font-bold">Forward message to...</h2>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-sidebar-hover text-text-base transition"
-          >
-            <IoClose size={20} />
-          </button>
-        </div>
+            <span>Forward message to...</span>
+          </DialogTitle>
+        </DialogHeader>
 
         {/* Message Preview */}
-        <div className="px-5 py-2.5 bg-primary-light/10 border-b border-border-color flex items-center gap-x-3">
-          <div className="w-1 h-8 bg-primary rounded-full"></div>
+        <div className="px-5 py-2.5 bg-primary-light/40 border-b border-border-color flex items-center gap-x-3">
+          <div className="w-1 h-8 bg-primary rounded-full" />
           <div className="text-xs overflow-hidden text-ellipsis whitespace-nowrap flex-1">
             <span className="font-semibold text-primary">Forwarding: </span>
             {messageToForward?.isMedia ? (
@@ -176,9 +177,7 @@ export const ForwardModal = ({ messageToForward, onClose }) => {
             ) : messageToForward?.isAudio ? (
               <span className="italic text-text-muted">🎤 Voice note</span>
             ) : (
-              <span className="text-text-base">
-                "{messageToForward?.message}"
-              </span>
+              <span className="text-text-base">"{messageToForward?.message}"</span>
             )}
           </div>
         </div>
@@ -186,87 +185,86 @@ export const ForwardModal = ({ messageToForward, onClose }) => {
         {/* Search Input */}
         <div className="p-3">
           <div className="relative">
-            <input
+            <Input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search contacts or groups..."
-              className="w-full py-2 pl-9 pr-4 text-sm rounded-xl border border-border-color bg-input-bg text-text-base focus:outline-none focus:border-primary transition"
+              className="w-full py-2 pl-9 pr-4 text-sm rounded-xl border-border-color bg-input-bg text-text-base focus-visible:border-primary focus-visible:ring-primary-subtle"
             />
             <IoSearch className="absolute left-3 top-2.5 text-text-dim text-base" />
           </div>
         </div>
 
         {/* List of Contacts */}
-        <div className="flex-1 overflow-y-auto px-3 space-y-1 hide-scrollbar flex flex-col">
-          {filteredTargets.length === 0 ? (
-            <div className="flex-1 flex justify-center items-center text-sm text-text-muted">
-              No contacts or groups found
-            </div>
-          ) : (
-            filteredTargets.map((target) => {
-              const isSelected = selectedTargets.some((t) => t.id === target.id);
-              return (
-                <div
-                  key={target.id}
-                  onClick={() => toggleSelectTarget(target)}
-                  className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition ${
-                    isSelected
-                      ? "bg-primary-light/20"
-                      : "hover:bg-sidebar-hover"
-                  }`}
-                >
-                  <div className="flex items-center gap-x-3">
-                    <img
-                      src={
-                        target.image ||
-                        "https://cdn-icons-png.flaticon.com/512/149/149071.png"
-                      }
-                      alt={target.name}
-                      className="w-10 h-10 rounded-full object-cover"
-                    />
-                    <div>
-                      <p className="font-semibold text-sm">{target.name}</p>
-                      <span className="text-[10px] uppercase font-bold text-text-dim">
-                        {target.type}
-                      </span>
+        <ScrollArea className="flex-1 min-h-0 px-3">
+          <div className="space-y-1 pb-2">
+            {filteredTargets.length === 0 ? (
+              <div className="py-16 text-center text-sm text-text-muted">
+                No contacts or groups found
+              </div>
+            ) : (
+              filteredTargets.map((target) => {
+                const isSelected = selectedTargets.some((t) => t.id === target.id);
+                return (
+                  <div
+                    key={target.id}
+                    onClick={() => toggleSelectTarget(target)}
+                    className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition ${
+                      isSelected ? "bg-primary-light" : "hover:bg-sidebar-hover"
+                    }`}
+                  >
+                    <div className="flex items-center gap-x-3">
+                      <Avatar
+                        src={target.image}
+                        name={target.name}
+                        className="w-10 h-10"
+                        shapeClass="rounded-full"
+                      />
+                      <div>
+                        <p className="font-semibold text-sm">{target.name}</p>
+                        <Badge
+                          variant="secondary"
+                          className="text-[10px] uppercase font-bold bg-surface-2 text-text-dim px-1.5 py-0 h-4"
+                        >
+                          {target.type}
+                        </Badge>
+                      </div>
                     </div>
+
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => toggleSelectTarget(target)}
+                      onClick={(e) => e.stopPropagation()}
+                      className="data-[state=checked]:bg-primary data-[state=checked]:border-primary cursor-pointer"
+                    />
                   </div>
+                );
+              })
+            )}
+          </div>
+        </ScrollArea>
 
-                  <input
-                    type="checkbox"
-                    checked={isSelected}
-                    onChange={() => {}}
-                    className="w-4 h-4 accent-primary rounded cursor-pointer"
-                  />
-                </div>
-              );
-            })
-          )}
-        </div>
-
-        {/* Action Buttons */}
-        <div className="p-4 border-t border-border-color flex justify-between items-center">
-          <button
+        <DialogFooter className="p-4 border-t border-border-color flex-row justify-between sm:justify-between items-center bg-surface">
+          <Button
+            type="button"
+            variant="ghost"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium rounded-xl text-text-muted hover:bg-sidebar-hover transition"
+            className="text-sm font-medium rounded-xl text-text-muted hover:bg-sidebar-hover cursor-pointer"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            type="button"
             onClick={handleForward}
             disabled={selectedTargets.length === 0 || isSending}
-            className={`px-5 py-2 text-sm font-semibold rounded-xl text-white transition-all flex items-center gap-x-2 ${
-              selectedTargets.length === 0 || isSending
-                ? "bg-text-dim cursor-not-allowed"
-                : "bg-primary hover:bg-primary-dark active:scale-95 shadow-md"
-            }`}
+            className="px-5 text-sm font-semibold rounded-xl text-white bg-primary hover:bg-primary-hover active:scale-95 shadow-md flex items-center gap-x-2 cursor-pointer"
           >
             <IoArrowRedo />
             {isSending ? "Sending..." : `Send (${selectedTargets.length})`}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

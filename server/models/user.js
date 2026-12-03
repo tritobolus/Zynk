@@ -19,23 +19,22 @@ const userSchema = new mongoose.Schema(
 
     profileImage: {
       type: String,
-      default:
-        "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix",
+      default: "",
     },
 
     bio: {
       type: String,
-      default: "This is DevTalk :)",
+      default: "i'm using zynk",
+    },
+
+    isProfileSetupCompleted: {
+      type: Boolean,
+      default: false,
     },
 
     activestatus: {
       type: Boolean,
       default: true,
-    },
-
-    darkmode: {
-      type: Boolean,
-      default: false,
     },
 
     blocked: {
@@ -46,11 +45,6 @@ const userSchema = new mongoose.Schema(
       type: [String],
     },
 
-    theme: {
-      type: String,
-      enum: ["violet", "midnight", "emerald", "ocean", "sunset"],
-      default: "violet",
-    },
     
     avatarShape: {
       type: String,

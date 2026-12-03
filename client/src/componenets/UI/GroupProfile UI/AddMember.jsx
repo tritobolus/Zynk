@@ -4,6 +4,9 @@ import { BACKEND_URL } from "../../../constants";
 
 import { useCC } from "../../../context/Context";
 import axios from "axios";
+import { Avatar } from "../Avatar";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export const AddMember = ({ setIsAddAdmin, group }) => {
   const { users, getGroups } = useCC();
@@ -41,28 +44,33 @@ export const AddMember = ({ setIsAddAdmin, group }) => {
           All users have been added.
         </p>
       ) : (
-        <div className="flex flex-col p-1 gap-y-1">
-          {remainMembers.map((user) => (
-            <div key={user._id} className="flex gap-x-2 justify-between ">
-              <div className="flex gap-x-2">
-                <img
-                  className="h-10 w-10 rounded-full object-cover "
-                  src={user.profileImage}
-                  alt="userImage"
-                />
+        <ScrollArea className="flex-1 min-h-0">
+          <div className="flex flex-col p-1 gap-y-2">
+            {remainMembers.map((user) => (
+              <div key={user._id} className="flex gap-x-2 justify-between items-center">
+                <div className="flex gap-x-2 items-center">
+                  <Avatar
+                    src={user.profileImage}
+                    name={user.username}
+                    className="h-10 w-10"
+                    shapeClass="rounded-full"
+                  />
 
-                <p className="text-xl font-semibold">{user.username}</p>
+                  <p className="text-base font-medium">{user.username}</p>
+                </div>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => addMember(user._id)}
+                  className="rounded-md px-4 bg-primary hover:bg-primary-hover text-white cursor-pointer"
+                >
+                  Add
+                </Button>
               </div>
-
-              <button
-                onClick={() => addMember(user._id)}
-                className="rounded-md px-4 py-1 bg-primary text-white hover:cursor-pointer"
-              >
-                Add
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </ScrollArea>
       )}
     </div>
   );

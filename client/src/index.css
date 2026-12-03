@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
 
 /* ═══════════════════════════════════════════════════
    TAILWIND v4 THEME TOKENS
@@ -6,203 +11,158 @@
    e.g. bg-sidebar, text-text-base, border-border-color
 ═══════════════════════════════════════════════════ */
 @theme {
+  /* Typography - WhatsApp Font Stack */
+  --font-sans:              'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-mono:              ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
   /* Brand / Action */
-  --color-primary:        var(--primary);
-  --color-primary-light:  var(--primary-light);
-  --color-primary-dark:   var(--primary-dark);
-  --color-secondary:      var(--secondary);
+  --color-primary:          var(--primary);
+  --color-primary-hover:    var(--primary-hover);
+  --color-primary-light:    var(--primary-light);
+  --color-primary-subtle:   var(--primary-subtle);
+  --color-primary-dark:     var(--primary-dark);
+  --color-secondary:        var(--secondary);
 
   /* App surfaces */
-  --color-app-bg:         var(--app-bg);
-  --color-sidebar:        var(--sidebar);
-  --color-sidebar-hover:  var(--sidebar-hover);
-  --color-chat-bg:        var(--chat-bg);
-  --color-surface:        var(--surface);
-  --color-surface-2:      var(--surface-2);
-  --color-input-bg:       var(--input-bg);
+  --color-app-bg:           var(--app-bg);
+  --color-sidebar:          var(--sidebar);
+  --color-sidebar-hover:    var(--sidebar-hover);
+  --color-sidebar-active:   var(--sidebar-active);
+  --color-chat-bg:          var(--chat-bg);
+  --color-surface:          var(--surface);
+  --color-surface-hover:    var(--surface-hover);
+  --color-surface-2:        var(--surface-2);
+  --color-input-bg:         var(--input-bg);
 
   /* Chat bubbles */
-  --color-bubble-out:     var(--bubble-out);
-  --color-bubble-out-text:var(--bubble-out-text);
-  --color-bubble-in:      var(--bubble-in);
-  --color-bubble-in-text: var(--bubble-in-text);
+  --color-bubble-out:        var(--bubble-out);
+  --color-bubble-out-text:   var(--bubble-out-text);
+  --color-bubble-out-border: var(--bubble-out-border);
+  --color-bubble-in:         var(--bubble-in);
+  --color-bubble-in-text:    var(--bubble-in-text);
+  --color-bubble-in-border:  var(--bubble-in-border);
 
-  /* Text */
-  --color-text-base:      var(--text-base);
-  --color-text-muted:     var(--text-muted);
-  --color-text-dim:       var(--text-dim);
+  /* Text hierarchy */
+  --color-text-base:        var(--text-base);
+  --color-text-secondary:   var(--text-secondary);
+  --color-text-muted:       var(--text-muted);
+  --color-text-dim:         var(--text-dim);
 
   /* Borders */
-  --color-border-color:   var(--border-color);
+  --color-border-color:     var(--border-color);
+  --color-border-subtle:    var(--border-subtle);
 
-  /* Seen tick color */
-  --color-seen-tick:      var(--seen-tick);
+  /* Semantic */
+  --color-success:          var(--success);
+  --color-warning:          var(--warning);
+  --color-danger:           var(--danger);
+
+  /* Seen tick */
+  --color-seen-tick:        var(--seen-tick);
 }
 
 /* ═══════════════════════════════════════════════════
-   THEME 1 — VIOLET  (Clean, Light, WhatsApp-style)
+   BLUE LIGHT THEME — Simple, clean, professional
+   60-30-10 Cool Slate + Cobalt Blue + Sky Accent
 ═══════════════════════════════════════════════════ */
-:root,
-:root.theme-violet {
-  --primary:          #7c3aed;
-  --primary-light:    #ede9fe;
-  --primary-dark:     #6d28d9;
-  --secondary:        #4c1d95;
+:root {
+  /* ── Brand Blue Scale (10% Accent) ── */
+  --primary:           #2563eb;   /* Blue-600 — primary actions, send button, active tabs */
+  --primary-hover:     #1d4ed8;   /* Blue-700 — hover state */
+  --primary-light:     #eff6ff;   /* Blue-50  — subtle bg, active rows */
+  --primary-subtle:    #dbeafe;   /* Blue-100 — tinted surfaces, focus rings */
+  --primary-dark:      #1e3a8a;   /* Blue-900 — text on light blue bg */
+  --secondary:         #0284c7;   /* Sky-600  — analogous secondary accent */
 
-  --app-bg:           #f1f0f5;
-  --sidebar:          #ffffff;
-  --sidebar-hover:    #f3f0fb;
-  --chat-bg:          #ede9fe20;
-  --surface:          #ffffff;
-  --surface-2:        #f3f0fb;
-  --input-bg:         #f3f4f6;
+  /* ── Application Surfaces (60% Neutral Canvas) ── */
+  --app-bg:            #f8fafc;   /* Slate-50  — auth canvas & outermost bg */
+  --sidebar:           #ffffff;   /* White     — left sidebar & right profile drawer */
+  --sidebar-hover:     #f8fafc;   /* Slate-50  — row hover */
+  --sidebar-active:    #eff6ff;   /* Blue-50   — selected conversation */
+  --chat-bg:           #f8fafc;   /* Slate-50  — message area background */
+  --surface:           #ffffff;   /* White     — header, input bar, cards, modals */
+  --surface-hover:     #f8fafc;   /* Slate-50  — card/item hover */
+  --surface-2:         #f1f5f9;   /* Slate-100 — secondary surface, pill backgrounds */
+  --input-bg:          #f1f5f9;   /* Slate-100 — input fields at rest */
 
-  --bubble-out:       #7c3aed;
-  --bubble-out-text:  #ffffff;
-  --bubble-in:        #ffffff;
-  --bubble-in-text:   #111827;
+  /* ── Chat Bubbles (30% Supporting Structure) ── */
+  /* Outgoing: soft ice-blue — readable, never oversaturated */
+  --bubble-out:        #eff6ff;   /* Blue-50  */
+  --bubble-out-text:   #172554;   /* Blue-950 — high contrast on blue-50 */
+  --bubble-out-border: #bfdbfe;   /* Blue-200 */
 
-  --text-base:        #111827;
-  --text-muted:       #6b7280;
-  --text-dim:         #9ca3af;
+  /* Incoming: clean white */
+  --bubble-in:         #ffffff;
+  --bubble-in-text:    #0f172a;   /* Slate-900 */
+  --bubble-in-border:  #e2e8f0;   /* Slate-200 */
 
-  --border-color:     #e5e7eb;
-  --seen-tick:        #00f2fe;
-}
+  /* ── Text Hierarchy ── */
+  --text-base:         #0f172a;   /* Slate-900 — primary text */
+  --text-secondary:    #334155;   /* Slate-700 — secondary text */
+  --text-muted:        #64748b;   /* Slate-500 — muted / supporting */
+  --text-dim:          #94a3b8;   /* Slate-400 — timestamps, placeholders */
 
-/* ═══════════════════════════════════════════════════
-   THEME 2 — MIDNIGHT  (Deep dark purple, Discord-like)
-═══════════════════════════════════════════════════ */
-:root.theme-midnight {
-  --primary:          #a78bfa;
-  --primary-light:    #2d2050;
-  --primary-dark:     #7c3aed;
-  --secondary:        #c4b5fd;
+  /* ── Borders & Dividers ── */
+  --border-color:      #e2e8f0;   /* Slate-200 — standard borders */
+  --border-subtle:     #f1f5f9;   /* Slate-100 — hairline dividers */
 
-  --app-bg:           #0d0d17;
-  --sidebar:          #13131f;
-  --sidebar-hover:    #1e1b35;
-  --chat-bg:          #0f0f1c;
-  --surface:          #1a1a2e;
-  --surface-2:        #16213e;
-  --input-bg:         #1e1e30;
+  /* ── Semantic Colors ── */
+  --success:           #16a34a;   /* Green-600 */
+  --warning:           #d97706;   /* Amber-600 */
+  --danger:            #dc2626;   /* Red-600   */
 
-  --bubble-out:       #7c3aed;
-  --bubble-out-text:  #ffffff;
-  --bubble-in:        #1a1a2e;
-  --bubble-in-text:   #e2e8f0;
+  /* ── Read Receipt ── */
+  --seen-tick:         #0284c7;   /* Sky-600 — seen double tick */
 
-  --text-base:        #e2e8f0;
-  --text-muted:       #a0aec0;
-  --text-dim:         #718096;
-
-  --border-color:     #2d2d4a;
-  --seen-tick:        #00f2fe;
-}
-
-/* ═══════════════════════════════════════════════════
-   THEME 3 — EMERALD  (WhatsApp green, light mode)
-═══════════════════════════════════════════════════ */
-:root.theme-emerald {
-  --primary:          #059669;
-  --primary-light:    #d1fae5;
-  --primary-dark:     #047857;
-  --secondary:        #064e3b;
-
-  --app-bg:           #f0fdf4;
-  --sidebar:          #ffffff;
-  --sidebar-hover:    #ecfdf5;
-  --chat-bg:          #dcfce7;
-  --surface:          #ffffff;
-  --surface-2:        #f0fdf4;
-  --input-bg:         #f0fdf4;
-
-  --bubble-out:       #059669;
-  --bubble-out-text:  #ffffff;
-  --bubble-in:        #ffffff;
-  --bubble-in-text:   #064e3b;
-
-  --text-base:        #064e3b;
-  --text-muted:       #065f46;
-  --text-dim:         #6b7280;
-
-  --border-color:     #bbf7d0;
-  --seen-tick:        #38bdf8;
-}
-
-/* ═══════════════════════════════════════════════════
-   THEME 4 — OCEAN  (Telegram dark, deep navy)
-═══════════════════════════════════════════════════ */
-:root.theme-ocean {
-  --primary:          #2b9ced;
-  --primary-light:    #1c3a54;
-  --primary-dark:     #0284c7;
-  --secondary:        #93c5fd;
-
-  --app-bg:           #17212b;
-  --sidebar:          #212d3b;
-  --sidebar-hover:    #2b3a4d;
-  --chat-bg:          #0e1621;
-  --surface:          #242f3d;
-  --surface-2:        #2b3a4d;
-  --input-bg:         #2c3e50;
-
-  --bubble-out:       #2b5278;
-  --bubble-out-text:  #ffffff;
-  --bubble-in:        #212d3b;
-  --bubble-in-text:   #ffffff;
-
-  --text-base:        #ffffff;
-  --text-muted:       #a0aec0;
-  --text-dim:         #718096;
-
-  --border-color:     #2d3f52;
-  --seen-tick:        #00f2fe;
-}
-
-/* ═══════════════════════════════════════════════════
-   THEME 5 — SUNSET  (Warm rose, light feminine feel)
-═══════════════════════════════════════════════════ */
-:root.theme-sunset {
-  --primary:          #be185d;
-  --primary-light:    #fce7f3;
-  --primary-dark:     #9d174d;
-  --secondary:        #831843;
-
-  --app-bg:           #fff5f7;
-  --sidebar:          #ffffff;
-  --sidebar-hover:    #fce7f3;
-  --chat-bg:          #fdf2f8;
-  --surface:          #ffffff;
-  --surface-2:        #fce7f3;
-  --input-bg:         #fff5f7;
-
-  --bubble-out:       #be185d;
-  --bubble-out-text:  #ffffff;
-  --bubble-in:        #ffffff;
-  --bubble-in-text:   #831843;
-
-  --text-base:        #831843;
-  --text-muted:       #9d174d;
-  --text-dim:         #9ca3af;
-
-  --border-color:     #fbcfe8;
-  --seen-tick:        #00e5ff;
+  /* ── shadcn/ui Tokens mapped to Blue Light Theme ── */
+  --background:              #f8fafc;
+  --foreground:              #0f172a;
+  --card:                    #ffffff;
+  --card-foreground:         #0f172a;
+  --popover:                 #ffffff;
+  --popover-foreground:      #0f172a;
+  --primary-foreground:      #ffffff;
+  --secondary-foreground:    #ffffff;
+  --muted:                   #f1f5f9;
+  --muted-foreground:        #64748b;
+  --accent:                  #eff6ff;
+  --accent-foreground:       #1e3a8a;
+  --destructive:             #dc2626;
+  --destructive-foreground:  #ffffff;
+  --border:                  #e2e8f0;
+  --input:                   #e2e8f0;
+  --ring:                    #2563eb;
+  --radius:                  0.625rem;
+  --sidebar-foreground:      #0f172a;
+  --sidebar-primary:         #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent:          #eff6ff;
+  --sidebar-accent-foreground: #1e3a8a;
+  --sidebar-border:          #e2e8f0;
+  --sidebar-ring:            #2563eb;
 }
 
 /* ═══════════════════════════════════════════════════
    BASE STYLES
 ═══════════════════════════════════════════════════ */
 body {
-  font-family: "Crimson Pro", serif;
-  font-optical-sizing: auto;
-  font-weight: 500;
-  font-style: normal;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   background-color: var(--app-bg);
   color: var(--text-base);
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+input, button, textarea, select {
+  font-family: inherit;
+}
+
+/* ═══════════════════════════════════════════════════
+   SPINNER
+═══════════════════════════════════════════════════ */
 .loader {
   width: 30px;
   aspect-ratio: 1;
@@ -231,11 +191,103 @@ body {
   100% {transform: rotate(1turn)}
 }
 
+/* ═══════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════ */
 .animation {
-  @apply transition-all duration-500
+  @apply transition-all duration-300
 }
 
 .hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@theme inline {
+  --font-heading:              var(--font-sans);
+  --font-sans:                 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --color-sidebar-ring:              var(--sidebar-ring);
+  --color-sidebar-border:              var(--sidebar-border);
+  --color-sidebar-accent-foreground:              var(--sidebar-accent-foreground);
+  --color-sidebar-accent:              var(--sidebar-accent);
+  --color-sidebar-primary-foreground:              var(--sidebar-primary-foreground);
+  --color-sidebar-primary:              var(--sidebar-primary);
+  --color-sidebar-foreground:              var(--sidebar-foreground);
+  --color-sidebar:              var(--sidebar);
+  --color-chart-5:              var(--chart-5);
+  --color-chart-4:              var(--chart-4);
+  --color-chart-3:              var(--chart-3);
+  --color-chart-2:              var(--chart-2);
+  --color-chart-1:              var(--chart-1);
+  --color-ring:              var(--ring);
+  --color-input:              var(--input);
+  --color-border:              var(--border);
+  --color-destructive:              var(--destructive);
+  --color-accent-foreground:              var(--accent-foreground);
+  --color-accent:              var(--accent);
+  --color-muted-foreground:              var(--muted-foreground);
+  --color-muted:              var(--muted);
+  --color-secondary-foreground:              var(--secondary-foreground);
+  --color-secondary:              var(--secondary);
+  --color-primary-foreground:              var(--primary-foreground);
+  --color-primary:              var(--primary);
+  --color-popover-foreground:              var(--popover-foreground);
+  --color-popover:              var(--popover);
+  --color-card-foreground:              var(--card-foreground);
+  --color-card:              var(--card);
+  --color-foreground:              var(--foreground);
+  --color-background:              var(--background);
+  --radius-sm:              calc(var(--radius) * 0.6);
+  --radius-md:              calc(var(--radius) * 0.8);
+  --radius-lg:              var(--radius);
+  --radius-xl:              calc(var(--radius) * 1.4);
+  --radius-2xl:              calc(var(--radius) * 1.8);
+  --radius-3xl:              calc(var(--radius) * 2.2);
+  --radius-4xl:              calc(var(--radius) * 2.6);
+}
+
+.dark {
+  --background:              oklch(0.145 0 0);
+  --foreground:              oklch(0.985 0 0);
+  --card:              oklch(0.205 0 0);
+  --card-foreground:              oklch(0.985 0 0);
+  --popover:              oklch(0.205 0 0);
+  --popover-foreground:              oklch(0.985 0 0);
+  --primary:              oklch(0.922 0 0);
+  --primary-foreground:              oklch(0.205 0 0);
+  --secondary:              oklch(0.269 0 0);
+  --secondary-foreground:              oklch(0.985 0 0);
+  --muted:              oklch(0.269 0 0);
+  --muted-foreground:              oklch(0.708 0 0);
+  --accent:              oklch(0.269 0 0);
+  --accent-foreground:              oklch(0.985 0 0);
+  --destructive:              oklch(0.704 0.191 22.216);
+  --border:              oklch(1 0 0 / 10%);
+  --input:              oklch(1 0 0 / 15%);
+  --ring:              oklch(0.556 0 0);
+  --chart-1:              oklch(0.87 0 0);
+  --chart-2:              oklch(0.556 0 0);
+  --chart-3:              oklch(0.439 0 0);
+  --chart-4:              oklch(0.371 0 0);
+  --chart-5:              oklch(0.269 0 0);
+  --sidebar:              oklch(0.205 0 0);
+  --sidebar-foreground:              oklch(0.985 0 0);
+  --sidebar-primary:              oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground:              oklch(0.985 0 0);
+  --sidebar-accent:              oklch(0.269 0 0);
+  --sidebar-accent-foreground:              oklch(0.985 0 0);
+  --sidebar-border:              oklch(1 0 0 / 10%);
+  --sidebar-ring:              oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }
