@@ -6,6 +6,11 @@ import { IoCheckmarkCircle } from "react-icons/io5";
 import { useCC } from "../../context/Context";
 import axios from "axios";
 import { BACKEND_URL } from "../../constants";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 
 const SHAPES = [
   { id: "wobbly", label: "Wobbly", className: "rounded-[40%_60%_60%_40%/60%_40%_60%_40%]" },
@@ -16,7 +21,7 @@ const SHAPES = [
 ];
 
 export const Settings = () => {
-  const { loginUser, getUsers, userId, handleSettings, setLoginUser, avatarShapeClass } = useCC();
+  const { loginUser, getUsers, handleSettings, setLoginUser } = useCC();
   const [isUsername, setIsUsername] = useState(false);
   const [isBio, setIsBio] = useState(false);
   const [newUsername, setNewUsername] = useState("");
@@ -84,89 +89,117 @@ export const Settings = () => {
     }
   };
 
-  const inputBase = `w-full px-3 py-2 text-sm border rounded-lg outline-none transition-all`;
-
   return (
     <div className="h-dvh p-5 pt-4 bg-sidebar flex flex-col gap-5 overflow-y-auto hide-scrollbar text-text-base">
-
       {/* Header */}
       <div className="flex items-center ml-28 justify-between">
         <h2 className="text-lg font-semibold text-text-base">Settings</h2>
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
           onClick={handleSettings}
-          className="flex items-center gap-1 text-sm text-text-muted hover:text-text-base hover:bg-sidebar-hover px-2 py-1 rounded-lg transition"
+          className="flex items-center gap-1 text-sm text-text-muted hover:text-text-base hover:bg-sidebar-hover cursor-pointer"
         >
           <IoIosArrowBack size={16} /> Back
-        </button>
+        </Button>
       </div>
 
       {/* Edit Details */}
       <div>
-        <p className="text-xs font-medium text-text-dim uppercase tracking-wide mb-2">Edit your details</p>
+        <p className="text-xs font-medium text-text-dim uppercase tracking-wide mb-2">
+          Edit your details
+        </p>
         <div className="bg-surface rounded-xl p-3 flex flex-col gap-3 border border-border-color">
           {/* Username */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-text-muted">Username</label>
+            <Label className="text-xs font-medium text-text-muted">Username</Label>
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 type="text"
                 disabled={!isUsername}
                 value={newUsername}
                 onChange={(e) => setNewUsername(e.target.value)}
-                className={`${inputBase} flex-1 ${
+                className={`flex-1 h-9 rounded-lg ${
                   isUsername
                     ? "border-primary bg-primary-light/40 ring-2 ring-primary-subtle"
-                    : "border-transparent bg-transparent text-text-base"
+                    : "border-transparent bg-transparent text-text-base shadow-none disabled:opacity-100"
                 }`}
               />
               {isUsername ? (
-                <button onClick={handleUsername} className="w-8 h-8 flex items-center justify-center rounded-lg text-primary hover:bg-primary-light transition">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={handleUsername}
+                  className="text-primary hover:bg-primary-light cursor-pointer"
+                >
                   <MdDone size={18} />
-                </button>
+                </Button>
               ) : (
-                <button onClick={() => setIsUsername(true)} className="w-8 h-8 flex items-center justify-center rounded-lg text-primary hover:bg-primary-light transition">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setIsUsername(true)}
+                  className="text-primary hover:bg-primary-light cursor-pointer"
+                >
                   <CiEdit size={18} />
-                </button>
+                </Button>
               )}
             </div>
           </div>
 
-          <div className="h-px bg-border-color" />
+          <Separator className="bg-border-color" />
 
           {/* Bio */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-text-muted">Bio</label>
+            <Label className="text-xs font-medium text-text-muted">Bio</Label>
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 type="text"
                 disabled={!isBio}
                 value={newBio}
                 onChange={(e) => setNewBio(e.target.value)}
-                className={`${inputBase} flex-1 ${
+                className={`flex-1 h-9 rounded-lg ${
                   isBio
                     ? "border-primary bg-primary-light/40 ring-2 ring-primary-subtle"
-                    : "border-transparent bg-transparent text-text-base"
+                    : "border-transparent bg-transparent text-text-base shadow-none disabled:opacity-100"
                 }`}
               />
               {isBio ? (
-                <button onClick={handleBio} className="w-8 h-8 flex items-center justify-center rounded-lg text-primary hover:bg-primary-light transition">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={handleBio}
+                  className="text-primary hover:bg-primary-light cursor-pointer"
+                >
                   <MdDone size={18} />
-                </button>
+                </Button>
               ) : (
-                <button onClick={() => setIsBio(true)} className="w-8 h-8 flex items-center justify-center rounded-lg text-primary hover:bg-primary-light transition">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setIsBio(true)}
+                  className="text-primary hover:bg-primary-light cursor-pointer"
+                >
                   <CiEdit size={18} />
-                </button>
+                </Button>
               )}
             </div>
           </div>
         </div>
       </div>
 
-      <div className="h-px bg-border-color" />
+      <Separator className="bg-border-color" />
 
-      {/* ── Avatar Shape Selector ── */}
+      {/* Avatar Shape Selector */}
       <div>
-        <p className="text-xs font-medium text-text-dim uppercase tracking-wide mb-3">Avatar Shape</p>
+        <p className="text-xs font-medium text-text-dim uppercase tracking-wide mb-3">
+          Avatar Shape
+        </p>
         <div className="grid grid-cols-5 gap-3">
           {SHAPES.map((shape) => {
             const isActive = (loginUser?.avatarShape || "wobbly") === shape.id;
@@ -176,7 +209,7 @@ export const Settings = () => {
                 key={shape.id}
                 onClick={() => handleShapeChange(shape.id)}
                 disabled={!!shapeLoading}
-                className="flex flex-col items-center gap-1.5 group"
+                className="flex flex-col items-center gap-1.5 group cursor-pointer"
                 title={shape.label}
               >
                 <div
@@ -214,7 +247,7 @@ export const Settings = () => {
         </div>
       </div>
 
-      <div className="h-px bg-border-color" />
+      <Separator className="bg-border-color" />
 
       {/* Active Status */}
       <div className="flex items-center justify-between">
@@ -222,17 +255,12 @@ export const Settings = () => {
           <p className="text-sm font-medium text-text-base">Active status</p>
           <p className="text-xs text-text-muted mt-0.5">Show when you're online</p>
         </div>
-        <button
-          onClick={handleActiveStatus}
-          className="relative w-10 h-6 rounded-full transition-colors duration-200 flex-shrink-0"
-          style={{ backgroundColor: loginUser?.activestatus ? "var(--primary)" : "var(--surface-2)" }}
-        >
-          <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-all duration-200 ${
-            loginUser?.activestatus ? "left-5" : "left-1"
-          }`} />
-        </button>
+        <Switch
+          checked={!!loginUser?.activestatus}
+          onCheckedChange={handleActiveStatus}
+          className="data-[checked]:bg-primary cursor-pointer"
+        />
       </div>
-
     </div>
   );
 };

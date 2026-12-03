@@ -3,6 +3,7 @@ import { Login } from "./pages/Login"
 
 import { Route, Routes } from "react-router-dom"
 import { SignUp } from "./pages/SignUp"
+import { Toaster } from "@/components/ui/sonner"
 
 
 
@@ -15,6 +16,7 @@ function App() {
       <Route path="/signin" element={<Login/>}/>
       <Route path="/signup" element={<SignUp/>}/>
      </Routes>
+     <Toaster position="top-center" richColors />
     </>
   )
 }

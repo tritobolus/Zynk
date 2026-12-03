@@ -1,6 +1,14 @@
 import React from "react";
-import { IoClose, IoTrashOutline } from "react-icons/io5";
+import { IoTrashOutline } from "react-icons/io5";
 import { Avatar } from "../Avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export const ReactionDetailsModal = ({
   message,
@@ -16,33 +24,22 @@ export const ReactionDetailsModal = ({
   const formattedDate = messageDate.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
-    year: "numeric"
+    year: "numeric",
   });
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-center items-center p-4 animate-fade-in"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl shadow-2xl flex flex-col overflow-hidden bg-surface text-text-base border border-border-color"
-      >
-        {/* Header */}
-        <div className="flex justify-between items-center px-5 py-4 border-b border-border-color">
-          <h2 className="text-base font-bold">Reactions</h2>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-sidebar-hover text-text-base transition cursor-pointer"
-          >
-            <IoClose size={20} />
-          </button>
-        </div>
+    <Dialog open={true} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-sm rounded-2xl p-0 gap-0 overflow-hidden bg-surface text-text-base border-border-color">
+        <DialogHeader className="px-5 py-4 border-b border-border-color">
+          <DialogTitle className="text-base font-bold">Reactions</DialogTitle>
+        </DialogHeader>
 
         {/* Message Preview */}
-        <div className="px-5 py-3 bg-primary-light/5 border-b border-border-color flex flex-col gap-y-1">
-          <p className="text-[10px] text-text-muted font-bold uppercase tracking-wider">Message Details</p>
-          <div className="flex flex-col gap-y-1 bg-sidebar-hover/30 p-3 rounded-xl border border-border-color/40">
+        <div className="px-5 py-3 bg-primary-light/30 border-b border-border-color flex flex-col gap-y-1">
+          <p className="text-[10px] text-text-muted font-bold uppercase tracking-wider">
+            Message Details
+          </p>
+          <div className="flex flex-col gap-y-1 bg-sidebar-hover/60 p-3 rounded-xl border border-border-color/40">
             {message.isMedia ? (
               <img
                 src={message.message}
@@ -67,51 +64,60 @@ export const ReactionDetailsModal = ({
         </div>
 
         {/* Reactions List */}
-        <div className="flex-1 overflow-y-auto max-h-96 p-4 space-y-3">
-          {message.reactions.map((reaction, index) => {
-            const reactant = users?.find((u) => u._id === reaction.senderId);
-            const isMe = reaction.senderId === userId;
+        <ScrollArea className="max-h-96 p-4">
+          <div className="space-y-2">
+            {message.reactions.map((reaction, index) => {
+              const reactant = users?.find((u) => u._id === reaction.senderId);
+              const isMe = reaction.senderId === userId;
 
-            return (
-              <div
-                key={index}
-                className="flex items-center justify-between p-2 rounded-lg hover:bg-sidebar-hover transition"
-              >
-                <div className="flex items-center gap-x-3">
-                  <Avatar
-                    src={reactant?.profileImage}
-                    name={reactant?.username || "User"}
-                    className="w-9 h-9"
-                    shapeClass="rounded-full"
-                  />
-                  <div>
-                    <p className="text-sm font-semibold">
-                      {reactant?.username || "Unknown User"}
-                      {isMe && <span className="text-xs text-text-muted font-normal ml-1">(You)</span>}
-                    </p>
+              return (
+                <div
+                  key={index}
+                  className="flex items-center justify-between p-2 rounded-lg hover:bg-sidebar-hover transition"
+                >
+                  <div className="flex items-center gap-x-3">
+                    <Avatar
+                      src={reactant?.profileImage}
+                      name={reactant?.username || "User"}
+                      className="w-9 h-9"
+                      shapeClass="rounded-full"
+                    />
+                    <div>
+                      <p className="text-sm font-semibold">
+                        {reactant?.username || "Unknown User"}
+                        {isMe && (
+                          <span className="text-xs text-text-muted font-normal ml-1">
+                            (You)
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-x-3">
+                    <span className="text-xl select-none">{reaction.emoji}</span>
+                    {isMe && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={() => {
+                          onReactToMessage && onReactToMessage(message._id, reaction.emoji);
+                          onClose();
+                        }}
+                        title="Remove Reaction"
+                        className="rounded-full hover:bg-red-500/10 text-red-500 hover:text-red-600 cursor-pointer"
+                      >
+                        <IoTrashOutline size={16} />
+                      </Button>
+                    )}
                   </div>
                 </div>
-
-                <div className="flex items-center gap-x-3">
-                  <span className="text-xl select-none">{reaction.emoji}</span>
-                  {isMe && (
-                    <button
-                      onClick={() => {
-                        onReactToMessage && onReactToMessage(message._id, reaction.emoji);
-                        onClose();
-                      }}
-                      title="Remove Reaction"
-                      className="p-1.5 rounded-full hover:bg-red-500/10 text-red-500 hover:text-red-600 transition cursor-pointer"
-                    >
-                      <IoTrashOutline size={16} />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+              );
+            })}
+          </div>
+        </ScrollArea>
+      </DialogContent>
+    </Dialog>
   );
 };

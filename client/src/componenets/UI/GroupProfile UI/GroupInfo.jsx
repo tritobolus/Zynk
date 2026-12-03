@@ -6,6 +6,7 @@ import { SlOptionsVertical } from "react-icons/sl";
 import { AddMember } from "./AddMember";
 import { MemberInfo } from "./MemberInfo";
 import { Avatar } from "../Avatar";
+import { Badge } from "@/components/ui/badge";
 
 export const GroupInfo = ({ group, admin }) => {
   const { onlineUsers, userId, users, loginUser } = useCC();
@@ -14,29 +15,28 @@ export const GroupInfo = ({ group, admin }) => {
   const [member, setMember] = useState(null);
   return (
     <>
-      <div className="relative flex flex-col gap-y-3 flex-1 min-h-0 overflow-hidden ">
+      <div className="relative flex flex-col gap-y-3 flex-1 h-full min-h-0 overflow-hidden">
         {/* BIO */}
-        <div className="flex flex-col gap-y-1">
+        <div className="flex flex-col gap-y-1 shrink-0">
           <p className="text-primary text-md font-semibold">Description: </p>
           <p>{group.bio}</p>
         </div>
 
         {/* members */}
         <div className="flex flex-col gap-y-1 flex-1 min-h-0">
-          <div className="flex flex-col gap-y-1">
-            <div className="flex justify-between">
-              <p className="text-primary text-md font-semibold">Members: </p>
+          <div className="flex justify-between items-center shrink-0">
+            <p className="text-primary text-md font-semibold">Members: </p>
 
-              {(loginUser._id === group.superAdminId ||
-                group.adminId.includes(loginUser._id)) && (
-                <IoPersonAddSharp
-                  onClick={() => setIsAddAdmin(!isAddAdmin)}
-                  className="text-primary text-md font-semibold hover:cursor-pointer"
-                />
-              )}
-            </div>
+            {(loginUser._id === group.superAdminId ||
+              group.adminId.includes(loginUser._id)) && (
+              <IoPersonAddSharp
+                onClick={() => setIsAddAdmin(!isAddAdmin)}
+                className="text-primary text-md font-semibold hover:cursor-pointer"
+              />
+            )}
+          </div>
 
-            <div className="flex flex-col gap-y-1 p-1  overflow-y-auto  h-63 hide-scrollbar  ">
+          <div className="flex flex-col gap-y-2 p-1 flex-1 min-h-0 overflow-y-auto hide-scrollbar">
               {group.members?.map((member) => {
                 const memberUser = users.find((u) => u._id === member);
 
@@ -66,9 +66,12 @@ export const GroupInfo = ({ group, admin }) => {
                           </p>
                           {(memberUser._id === group.superAdminId ||
                             group.adminId.includes(memberUser._id)) && (
-                            <button className="px-2 border border-border-color rounded scale-50 text-text-muted">
+                            <Badge
+                              variant="outline"
+                              className="text-[10px] px-1.5 py-0 h-4 text-text-muted border-border-color"
+                            >
                               admin
-                            </button>
+                            </Badge>
                           )}
                         </div>
                         <p className="text-sm">{memberUser?.bio}</p>
@@ -77,7 +80,6 @@ export const GroupInfo = ({ group, admin }) => {
                   </div>
                 );
               })}
-            </div>
           </div>
         </div>
         {isAddAdmin && (

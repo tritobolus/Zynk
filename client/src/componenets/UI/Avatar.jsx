@@ -1,5 +1,11 @@
 import React from "react";
 import { FaUser } from "react-icons/fa";
+import {
+  Avatar as ShadcnAvatar,
+  AvatarImage,
+  AvatarFallback,
+} from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 
 export const Avatar = ({
   src,
@@ -11,27 +17,40 @@ export const Avatar = ({
   textClass = "",
 }) => {
   const initial = name?.trim() ? name.trim()[0].toUpperCase() : null;
-
-  if (src && typeof src === "string" && src.trim() !== "") {
-    return (
-      <img
-        src={src}
-        alt={alt || name || "avatar"}
-        className={`${className} object-cover overflow-hidden ${shapeClass} ${borderClass}`}
-      />
-    );
-  }
+  const hasSrc = src && typeof src === "string" && src.trim() !== "";
+  const hasTextSizeInClassName = /\btext-(xs|sm|base|lg|xl|\dxl|\[[^\]]+\])\b/.test(className);
 
   return (
-    <div
-      className={`${className} ${shapeClass} ${borderClass} bg-primary-subtle text-primary font-semibold flex items-center justify-center select-none shrink-0 ${textClass}`}
+    <ShadcnAvatar
+      className={cn(
+        "shrink-0 select-none overflow-hidden after:hidden",
+        shapeClass,
+        borderClass,
+        className
+      )}
       title={name}
     >
-      {initial ? (
-        <span className="leading-none text-center">{initial}</span>
-      ) : (
-        <FaUser className="opacity-70 text-xs" />
+      {hasSrc && (
+        <AvatarImage
+          src={src}
+          alt={alt || name || "avatar"}
+          className={cn("object-cover", shapeClass)}
+        />
       )}
-    </div>
+      <AvatarFallback
+        className={cn(
+          "bg-primary-subtle text-primary font-semibold",
+          hasTextSizeInClassName && !textClass && "text-[1em]",
+          shapeClass,
+          textClass
+        )}
+      >
+        {initial ? (
+          <span className="leading-none text-center">{initial}</span>
+        ) : (
+          <FaUser className="opacity-70 text-xs" />
+        )}
+      </AvatarFallback>
+    </ShadcnAvatar>
   );
 };

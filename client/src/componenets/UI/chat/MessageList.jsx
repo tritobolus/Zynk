@@ -1,24 +1,25 @@
 import React from "react";
 import { MessageItem } from "./MessageItem";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 
 const MessageSkeleton = () => (
-  <div className="animate-pulse space-y-4 px-2 py-4">
+  <div className="space-y-4 px-2 py-4">
     <div className="flex justify-start">
-      <div className="h-10 w-48 bg-surface-2 rounded-xl"></div>
+      <Skeleton className="h-10 w-48 bg-surface-2 rounded-xl" />
     </div>
     <div className="flex justify-end">
-      <div className="h-12 w-64 bg-primary-light rounded-xl"></div>
+      <Skeleton className="h-12 w-64 bg-primary-light rounded-xl" />
     </div>
     <div className="flex justify-start">
-      <div className="h-8 w-36 bg-surface-2 rounded-xl"></div>
+      <Skeleton className="h-8 w-36 bg-surface-2 rounded-xl" />
     </div>
     <div className="flex justify-end">
-      <div className="h-10 w-44 bg-primary-light rounded-xl"></div>
+      <Skeleton className="h-10 w-44 bg-primary-light rounded-xl" />
     </div>
   </div>
 );
 
-// Returns "Today", "Yesterday", or "DD MMM YYYY"
 const getDateLabel = (dateStr) => {
   const messageDate = new Date(dateStr);
   const today = new Date();
@@ -48,18 +49,18 @@ const isSameDay = (dateA, dateB) => {
 
 const DateDivider = ({ label }) => (
   <div className="flex items-center justify-center my-4">
-    <div
-      className="px-4 py-1 rounded-full text-xs font-semibold shadow-xs bg-surface text-text-muted border border-border-color"
+    <Badge
+      variant="outline"
+      className="px-4 py-1 rounded-full text-xs font-semibold shadow-xs bg-surface text-text-muted border-border-color h-auto"
     >
       {label}
-    </div>
+    </Badge>
   </div>
 );
 
 export const MessageList = ({
   messages,
   messageLoading,
-  loginUser,
   chatRef,
   userId,
   users,
@@ -69,7 +70,6 @@ export const MessageList = ({
   searchMessageQuery,
   onReactToMessage,
 }) => {
-  // Filter messages based on search query
   const filteredMessages = messages.filter((message) => {
     if (!searchMessageQuery) return true;
     if (message.isMedia || message.isAudio) return false;
@@ -85,24 +85,19 @@ export const MessageList = ({
         <MessageSkeleton />
       ) : filteredMessages.length === 0 ? (
         <p className="text-center py-10 text-sm text-text-muted">
-          {searchMessageQuery ? "No messages match your search." : "You haven't started conversation yet"}
+          {searchMessageQuery
+            ? "No messages match your search."
+            : "You haven't started conversation yet"}
         </p>
       ) : (
         filteredMessages.map((message, index) => {
           const prevMessage = filteredMessages[index - 1];
-
-          // Show date divider if first message OR day changes from previous message
           const showDivider =
-            index === 0 ||
-            !isSameDay(message.createdAt, prevMessage?.createdAt);
+            index === 0 || !isSameDay(message.createdAt, prevMessage?.createdAt);
 
           return (
             <React.Fragment key={message._id || index}>
-              {showDivider && (
-                <DateDivider
-                  label={getDateLabel(message.createdAt)}
-                />
-              )}
+              {showDivider && <DateDivider label={getDateLabel(message.createdAt)} />}
               <MessageItem
                 message={message}
                 index={index}

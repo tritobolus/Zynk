@@ -6,9 +6,16 @@ import { IoSend } from "react-icons/io5";
 import { FaMicrophone } from "react-icons/fa";
 import { useCC } from "../../../context/Context";
 import { socket } from "../../../socket/socket";
+import { Emoji } from "../Emoji_Picker/Emoji";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 export const ChatInput = ({
-  loginUser: propLoginUser,
   attachment,
   setAttachment,
   isRecording,
@@ -28,7 +35,6 @@ export const ChatInput = ({
   const { currentRightWindow, currentRightWindowType, userId, loginUser } = useCC();
   const lastEmitRef = useRef(false);
 
-  // Monitor message changes to emit typing status
   useEffect(() => {
     if (!userId || !currentRightWindow) return;
 
@@ -64,7 +70,6 @@ export const ChatInput = ({
     };
   }, [message, currentRightWindow, currentRightWindowType, userId, loginUser]);
 
-  // Clean up typing status when chat window switches or component unmounts
   useEffect(() => {
     return () => {
       if (userId && currentRightWindow) {
@@ -79,10 +84,9 @@ export const ChatInput = ({
       }
     };
   }, [currentRightWindow, currentRightWindowType, userId, loginUser]);
+
   return (
-    <div
-      className="flex gap-x-4 justify-center items-center bg-surface border-t border-border-color px-4 py-3 transition-all duration-500"
-    >
+    <div className="flex gap-x-4 justify-center items-center bg-surface border-t border-border-color px-4 py-3 transition-all duration-500">
       {/* attachment */}
       <label className={`${isRecording && "hidden"} cursor-pointer`}>
         <ImAttachment size={20} className="text-text-muted" />
@@ -115,20 +119,21 @@ export const ChatInput = ({
             )}
           </div>
         ) : isRecording ? (
-          <div className="flex gap-x-5">
+          <div className="flex gap-x-5 items-center">
             <span className="animate-pulse">🔴</span>
-            <p className="text-text-base">
-              {formatTime(recordingTime)}
-            </p>
-            <button
-              className="text-red-500 hover:cursor-pointer"
+            <p className="text-text-base">{formatTime(recordingTime)}</p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-red-500 hover:text-red-600 cursor-pointer"
               onClick={() => stopRecording(true)}
             >
               Cancel
-            </button>
+            </Button>
           </div>
         ) : (
-          <input
+          <Input
             type="text"
             value={message}
             placeholder="Type a message..."
@@ -143,61 +148,73 @@ export const ChatInput = ({
                 }
               }
             }}
-            className="rounded-full w-full px-6 py-2 bg-input-bg text-text-base transition-all duration-500 focus:outline-none"
+            className="rounded-full h-10 w-full px-6 pr-10 border-0 shadow-none bg-input-bg text-text-base focus-visible:ring-1 focus-visible:ring-primary"
           />
         )}
 
-        {!attachment && (
-          <BsEmojiSmile
-            onClick={() => setIsEmoji(!isEmoji)}
-            size={20}
-            className={`${
-              isRecording && "hidden"
-            } absolute right-3 top-[11px] hover:cursor-pointer ${
-              isEmoji ? "text-primary font-semibold" : "text-text-muted"
-            }`}
-          />
+        {!attachment && !isRecording && (
+          <Popover open={isEmoji} onOpenChange={setIsEmoji}>
+            <PopoverTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  className={`absolute right-2.5 top-2 rounded-full cursor-pointer ${
+                    isEmoji ? "text-primary font-semibold" : "text-text-muted"
+                  }`}
+                />
+              }
+            >
+              <BsEmojiSmile size={20} />
+            </PopoverTrigger>
+            <PopoverContent
+              side="top"
+              align="end"
+              sideOffset={12}
+              className="w-auto p-0 border-0 shadow-xl bg-transparent ring-0"
+            >
+              <Emoji setMessage={setMessage} />
+            </PopoverContent>
+          </Popover>
         )}
       </div>
 
-      {/* Conditionally manage the icons of send message and record voice */}
+      {/* Send / Mic button */}
       {message.trim().length < 1 && !attachment && !audioBlob ? (
-        <button
-          className="p-3 rounded-full bg-primary hover:cursor-pointer"
+        <Button
+          type="button"
+          size="icon"
+          onClick={() => {
+            if (isRecording) {
+              stopRecording(false);
+            } else {
+              setIsRecording(true);
+              startRecording();
+            }
+          }}
+          className="h-10 w-10 rounded-full bg-primary hover:bg-primary-hover text-white shrink-0 cursor-pointer"
         >
           {isRecording ? (
-            <IoSend
-              size={17}
-              className="text-xl text-white"
-              onClick={() => stopRecording(false)}
-            />
+            <IoSend size={17} className="text-white" />
           ) : (
-            <FaMicrophone
-              size={17}
-              onClick={() => {
-                setIsRecording(true);
-                startRecording();
-              }}
-              className="text-xl text-white"
-            />
+            <FaMicrophone size={17} className="text-white" />
           )}
-        </button>
+        </Button>
       ) : (
-        <button
+        <Button
+          type="button"
+          size="icon"
           disabled={message.trim().length < 1 && !attachment}
           onClick={() => {
             sendMessage();
             setMessage("");
             setIsEmoji(false);
           }}
-          className={`p-3 rounded-full bg-primary ${
-            message.trim().length < 1 &&
-            !attachment &&
-            "opacity-50 hover:cursor-not-allowed"
-          } hover:cursor-pointer`}
+          className="h-10 w-10 rounded-full bg-primary hover:bg-primary-hover text-white shrink-0 cursor-pointer"
         >
-          <IoSend size={17} className="text-xl text-white" />
-        </button>
+          <IoSend size={17} className="text-white" />
+        </Button>
       )}
     </div>
   );

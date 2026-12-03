@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { SearchChats } from "../../../config/SearchChats";
 import { IoCheckmarkDoneSharp } from "react-icons/io5";
 import { Avatar } from "../Avatar";
+import { Badge } from "@/components/ui/badge";
 
 export const Groups = ({ tabData, tab }) => {
   const {
@@ -177,9 +178,9 @@ export const Groups = ({ tabData, tab }) => {
                     </div>
 
                     {unreadCount > 0 && (
-                      <span className="bg-primary text-white text-[11px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center ml-2 shrink-0">
+                      <Badge className="bg-primary text-white text-[11px] font-semibold px-1.5 py-0 h-[18px] min-w-[18px] justify-center rounded-full ml-2 shrink-0 border-0">
                         {unreadCount}
-                      </span>
+                      </Badge>
                     )}
                   </div>
                 </div>

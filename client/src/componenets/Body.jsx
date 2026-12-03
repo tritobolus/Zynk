@@ -36,18 +36,18 @@ export const Body = () => {
         } animation`}
       >
         {/* LEFT */}
-        <div className="bg-white z-10">
+        <div className="bg-sidebar z-10">
           <LeftSide />
         </div>
 
         {/* CHAT */}
-        <div className="bg-gray-200">
+        <div className="bg-chat-bg">
           <Rightside setShowProfile={setShowProfile} showProfile={showProfile} />
         </div>
 
         {/* PROFILE (only when open) */}
         {showProfile && (
-          <div className="bg-gray-100 ">
+          <div className="bg-sidebar border-l border-border-color">
             {currentRightWindowType === "private" && user && <Profile setShowProfile={setShowProfile} user={user} />}
             {currentRightWindowType === "group" && group && <GroupProfile setShowProfile={setShowProfile} group={group} />}
           </div>

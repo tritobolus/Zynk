@@ -1,10 +1,23 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { toast } from "sonner";
 import { IoCheckmarkCircle } from "react-icons/io5";
 import { FiUploadCloud } from "react-icons/fi";
 import { useCC } from "../../context/Context";
 import { BACKEND_URL } from "../../constants";
 import { Avatar } from "./Avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 
 const SHAPES = [
   { id: "wobbly", label: "Wobbly", className: "rounded-[40%_60%_60%_40%/60%_40%_60%_40%]" },
@@ -61,7 +74,7 @@ export const FirstLoginModal = () => {
       setCustomAvatar({ url, publicId });
     } catch (err) {
       console.log("Upload failed", err);
-      alert("Failed to upload image. Please try again.");
+      toast.error("Failed to upload image. Please try again.");
     } finally {
       setUploadingImage(false);
     }
@@ -84,7 +97,7 @@ export const FirstLoginModal = () => {
       getUsers();
     } catch (err) {
       console.log("Failed to complete onboarding", err);
-      alert("Something went wrong saving your profile.");
+      toast.error("Something went wrong saving your profile.");
     } finally {
       setLoading(false);
     }
@@ -103,7 +116,7 @@ export const FirstLoginModal = () => {
       getUsers();
     } catch (err) {
       console.log("Failed to skip onboarding", err);
-      alert("Something went wrong.");
+      toast.error("Something went wrong.");
     } finally {
       setLoading(false);
     }
@@ -112,19 +125,22 @@ export const FirstLoginModal = () => {
   const currentShapeObj = SHAPES.find((s) => s.id === selectedShape) || SHAPES[0];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-surface w-full max-w-lg rounded-2xl border border-border-color shadow-2xl p-6 sm:p-7 flex flex-col gap-5 text-text-base max-h-[92vh] overflow-y-auto hide-scrollbar animate-fade-in">
-
-        {/* Header */}
-        <div className="text-center">
-          <div className="w-10 h-10 rounded-xl bg-primary text-white font-semibold text-lg flex items-center justify-center mx-auto mb-2 shadow-xs">
+    <Dialog open={true}>
+      <DialogContent
+        showCloseButton={false}
+        className="sm:max-w-lg rounded-2xl border-border-color bg-surface p-6 sm:p-7 max-h-[92vh] overflow-y-auto hide-scrollbar text-text-base"
+      >
+        <DialogHeader className="items-center text-center">
+          <div className="w-10 h-10 rounded-xl bg-primary text-white font-semibold text-lg flex items-center justify-center mx-auto mb-1 shadow-xs">
             Z
           </div>
-          <h2 className="text-xl font-bold text-text-base">Welcome to Zynk!</h2>
-          <p className="text-xs text-text-muted mt-0.5">
+          <DialogTitle className="text-xl font-bold text-text-base">
+            Welcome to Zynk!
+          </DialogTitle>
+          <DialogDescription className="text-xs text-text-muted">
             Let's personalize your profile before you start chatting
-          </p>
-        </div>
+          </DialogDescription>
+        </DialogHeader>
 
         {/* Live Preview Avatar */}
         <div className="flex flex-col items-center justify-center gap-1.5 py-1">
@@ -142,40 +158,41 @@ export const FirstLoginModal = () => {
           </p>
         </div>
 
-        <div className="h-px bg-border-color" />
+        <Separator className="bg-border-color" />
 
         {/* Bio Input */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-text-muted uppercase tracking-wider">
+          <Label className="text-xs font-semibold text-text-muted uppercase tracking-wider">
             Your Bio
-          </label>
-          <input
+          </Label>
+          <Input
             type="text"
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder="i'm using zynk"
-            className="w-full px-3.5 py-2 text-sm rounded-xl border border-border-color bg-input-bg text-text-base focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary-subtle outline-none transition"
+            className="h-9 rounded-xl border-border-color bg-input-bg text-text-base focus-visible:bg-surface focus-visible:border-primary focus-visible:ring-primary-subtle"
           />
         </div>
 
         {/* Profile Image Selection */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-text-muted uppercase tracking-wider">
+            <Label className="text-xs font-semibold text-text-muted uppercase tracking-wider">
               Profile Image
-            </label>
+            </Label>
             {selectedImage && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => setSelectedImage("")}
-                className="text-[11px] text-text-dim hover:text-danger transition cursor-pointer"
+                className="text-[11px] text-text-dim hover:text-danger h-auto py-0.5 px-1.5 cursor-pointer"
               >
                 Clear (keep blank)
-              </button>
+              </Button>
             )}
           </div>
 
-          {/* Upload Custom File button */}
           <label className="flex items-center justify-center gap-2 w-full py-2 border border-dashed border-primary/50 text-primary text-xs font-medium rounded-xl hover:bg-primary-subtle/40 transition cursor-pointer">
             <FiUploadCloud size={16} />
             <span>{uploadingImage ? "Uploading to Cloud..." : "Upload from your device"}</span>
@@ -188,7 +205,6 @@ export const FirstLoginModal = () => {
             />
           </label>
 
-          {/* Preset Avatars Grid */}
           {defaultAvatars.length > 0 && (
             <div className="flex flex-col gap-1.5 mt-1">
               <span className="text-[11px] text-text-dim">Or pick a preset avatar:</span>
@@ -222,9 +238,9 @@ export const FirstLoginModal = () => {
 
         {/* Avatar Shape Selection */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-text-muted uppercase tracking-wider">
+          <Label className="text-xs font-semibold text-text-muted uppercase tracking-wider">
             Avatar Shape
-          </label>
+          </Label>
           <div className="grid grid-cols-5 gap-2">
             {SHAPES.map((shape) => {
               const isActive = selectedShape === shape.id;
@@ -255,30 +271,29 @@ export const FirstLoginModal = () => {
           </div>
         </div>
 
-        <div className="h-px bg-border-color mt-1" />
+        <Separator className="bg-border-color mt-1" />
 
-        {/* Action Buttons */}
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <button
+        <DialogFooter className="flex-row items-center justify-between sm:justify-between gap-3 pt-1">
+          <Button
             type="button"
+            variant="ghost"
             disabled={loading || uploadingImage}
             onClick={handleSkip}
-            className="px-4 py-2 text-xs font-medium text-text-muted hover:text-text-base hover:bg-surface-2 rounded-xl transition cursor-pointer"
+            className="text-xs font-medium text-text-muted hover:text-text-base hover:bg-surface-2 rounded-xl cursor-pointer"
           >
             Skip for now
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
             disabled={loading || uploadingImage}
             onClick={handleSave}
-            className="px-5 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-hover active:scale-95 rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
+            className="px-5 text-xs font-semibold text-white bg-primary hover:bg-primary-hover active:scale-95 rounded-xl shadow-xs cursor-pointer"
           >
             {loading ? "Saving..." : "Save & Continue"}
-          </button>
-        </div>
-
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
