@@ -109,7 +109,14 @@ export default function socketHandler(io) {
 
     // Update online users
     socket.on("user-online", (userId) => {
+      if (!userId) return;
       onlineUsers.set(userId, socket.id);
+      io.emit("online-users", Array.from(onlineUsers.keys()));
+    });
+
+    socket.on("user-offline", (userId) => {
+      if (!userId) return;
+      onlineUsers.delete(userId);
       io.emit("online-users", Array.from(onlineUsers.keys()));
     });
 

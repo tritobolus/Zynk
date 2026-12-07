@@ -6,8 +6,9 @@ import { CgUnblock } from "react-icons/cg";
 import axios from "axios";
 import { BACKEND_URL } from "../../constants";
 import { Avatar } from "./Avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { Card } from "@/components/ui/card";
 
 export const Profile = ({ setShowProfile, user }) => {
   const { onlineUsers, loginUser, avatarShapeClass } = useCC();
@@ -34,89 +35,103 @@ export const Profile = ({ setShowProfile, user }) => {
     }
   };
 
+  const isOnline = onlineUsers.includes(user._id);
+
   return (
-    <div className="flex flex-col gap-y-6 text-text-base bg-sidebar h-dvh w-full md:shadow-2xl p-4 py-6 overflow-y-auto hide-scrollbar transition-all duration-500">
-      <div className="flex justify-between items-center">
-        <p className="font-bold text-lg">User Info</p>
+    <div className="flex flex-col text-text-base bg-sidebar h-dvh w-full">
+      {/* Header */}
+      <div className="px-4 py-3 border-b border-border-subtle bg-surface flex justify-between items-center shrink-0">
+        <p className="font-bold text-base text-text-base">User Info</p>
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           onClick={() => setShowProfile(false)}
-          className="cursor-pointer rounded-full"
+          className="h-8 w-8 rounded-full bg-primary-light hover:bg-primary-subtle text-primary cursor-pointer"
+          title="Close"
         >
-          <IoMdClose size={20} />
+          <IoMdClose size={18} />
         </Button>
       </div>
 
-      <div className="flex flex-col items-center gap-y-2">
-        <div className="relative flex flex-col leading-tight">
+      <div className="flex-1 min-h-0 overflow-y-auto hide-scrollbar p-4 flex flex-col gap-5">
+        {/* Identity */}
+        <div className="flex flex-col items-center gap-y-2.5 pt-2">
           <Avatar
             src={user.profileImage}
             name={user.username}
             shapeClass={avatarShapeClass}
-            className="h-40 w-40"
-            textClass="text-5xl font-bold"
+            borderClass="border-[3px] border-primary-subtle"
+            className="h-24 w-24"
+            textClass="text-3xl font-bold"
+            showStatus
+            isOnline={isOnline}
+            statusClassName="h-4 w-4 border-2 border-sidebar"
           />
-          <div className="absolute top-29 right-2 flex items-center gap-2">
-            <span
-              className={`h-6 w-6 rounded-full ${
-                onlineUsers.includes(user._id)
-                  ? "bg-green-500 border-3 border-sidebar"
-                  : "bg-text-dim border-3 border-sidebar"
+          <div className="flex flex-col items-center gap-1">
+            <p className="text-xl font-bold text-text-base">{user.username}</p>
+            <Badge
+              className={`border-0 text-[11px] font-medium px-2.5 py-0 h-5 rounded-full ${
+                isOnline
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-slate-100 text-slate-600"
               }`}
-            ></span>
+            >
+              {isOnline ? "Online" : "Offline"}
+            </Badge>
           </div>
         </div>
-        <p className="text-2xl font-semibold">{user.username}</p>
-      </div>
 
-      <Separator className="bg-border-color" />
-
-      {/* BIO */}
-      <div className="flex flex-col gap-y-1">
-        <p className="text-primary text-md font-semibold">Bio</p>
-        <p>{user.bio}</p>
-      </div>
-
-      {/* contacts */}
-      <div>
-        <div className="flex gap-x-3 items-center">
-          <MdEmail size={20} className="text-primary" />
-          <p>{user.email}</p>
+        {/* Bio */}
+        <div>
+          <p className="text-[11px] font-semibold text-primary uppercase tracking-wider px-1 mb-1.5">
+            Bio
+          </p>
+          <Card className="rounded-2xl bg-surface ring-1 ring-border-color px-4 py-3 shadow-xs">
+            <p className="text-sm text-text-base leading-relaxed">{user.bio}</p>
+          </Card>
         </div>
-      </div>
 
-      <Separator className="bg-border-color" />
+        {/* Contact */}
+        <div>
+          <p className="text-[11px] font-semibold text-primary uppercase tracking-wider px-1 mb-1.5">
+            Contact
+          </p>
+          <Card className="rounded-2xl bg-surface ring-1 ring-border-color px-4 py-3 shadow-xs flex-row items-center gap-3">
+            <MdEmail size={18} className="text-primary shrink-0" />
+            <p className="text-sm text-text-base truncate">{user.email}</p>
+          </Card>
+        </div>
 
-      {/* block/unblock */}
-      <div className="flex flex-col gap-y-1">
-        {loginUser?.blocked?.includes(user._id) ? (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => unBlockUser(user._id)}
-            className="justify-start gap-x-3 text-text-muted hover:bg-sidebar-hover cursor-pointer"
-          >
-            <CgUnblock size={20} />
-            <span>Unblock User</span>
-          </Button>
-        ) : loginUser?.blockedBy?.includes(user._id) ? (
-          <div className="flex gap-x-3 p-2 items-center text-text-muted text-sm">
-            <MdBlock size={20} />
-            <span>{user.username} blocked you</span>
-          </div>
-        ) : (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => blockUser(user._id)}
-            className="justify-start gap-x-3 text-red-500 hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
-          >
-            <MdBlock size={20} />
-            <span>Block User</span>
-          </Button>
-        )}
+        {/* Block / Unblock */}
+        <div>
+          {loginUser?.blocked?.includes(user._id) ? (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => unBlockUser(user._id)}
+              className="w-full h-10 rounded-full bg-surface ring-1 ring-border-color hover:bg-surface-hover text-text-base font-semibold gap-2 cursor-pointer"
+            >
+              <CgUnblock size={18} />
+              <span>Unblock User</span>
+            </Button>
+          ) : loginUser?.blockedBy?.includes(user._id) ? (
+            <Card className="rounded-2xl bg-surface ring-1 ring-border-color px-4 py-3 shadow-xs flex-row items-center justify-center gap-2 text-text-muted text-sm">
+              <MdBlock size={17} />
+              <span>{user.username} blocked you</span>
+            </Card>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => blockUser(user._id)}
+              className="w-full h-10 rounded-full bg-red-500/10 hover:bg-red-500/15 text-red-600 font-semibold gap-2 cursor-pointer"
+            >
+              <MdBlock size={18} />
+              <span>Block User</span>
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

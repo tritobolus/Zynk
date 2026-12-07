@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { IoClose } from "react-icons/io5";
 import { BACKEND_URL } from "../../../constants";
 
@@ -7,17 +7,18 @@ import axios from "axios";
 import { Avatar } from "../Avatar";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const AddMember = ({ setIsAddAdmin, group }) => {
-  const { users, getGroups } = useCC();
+  const { users, getGroups, avatarShapeClass } = useCC();
 
   const remainMembers = users.filter(
-    (user) => !group.members.includes(user._id),
+    (user) => !group.members.includes(user._id)
   );
 
   const addMember = async (newMemberId) => {
     try {
-      const res = await axios.patch(BACKEND_URL + "/group/addMember", {
+      await axios.patch(BACKEND_URL + "/group/addMember", {
         newMemberId,
         groupId: group._id,
       });
@@ -28,42 +29,52 @@ export const AddMember = ({ setIsAddAdmin, group }) => {
   };
 
   return (
-    <div className="bg-surface border border-border-color rounded-2xl h-90 w-77 p-2 flex flex-col gap-y-2 text-text-base">
-      <div className="flex justify-between">
-        <h2 className="text-lg text-primary font-semibold">Add Members</h2>
-        <IoClose
-          size={25}
+    <div className="flex flex-col max-h-[75dvh] text-text-base">
+      <DialogHeader className="px-4 py-3 border-b border-border-subtle flex-row items-center justify-between">
+        <DialogTitle className="text-base font-bold text-text-base">
+          Add Members
+        </DialogTitle>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => setIsAddAdmin(false)}
-          className="font-bold text-primary hover:cursor-pointer"
-        />
-      </div>
+          className="h-8 w-8 rounded-full bg-primary-light hover:bg-primary-subtle text-primary cursor-pointer"
+        >
+          <IoClose size={18} />
+        </Button>
+      </DialogHeader>
 
-      {/* Show remaining users */}
       {remainMembers.length < 1 ? (
-        <p className="text-text-muted text-center mt-10">
+        <p className="text-text-muted text-sm text-center py-10 px-4">
           All users have been added.
         </p>
       ) : (
-        <ScrollArea className="flex-1 min-h-0">
-          <div className="flex flex-col p-1 gap-y-2">
+        <ScrollArea className="max-h-80">
+          <div className="divide-y divide-border-subtle">
             {remainMembers.map((user) => (
-              <div key={user._id} className="flex gap-x-2 justify-between items-center">
-                <div className="flex gap-x-2 items-center">
+              <div
+                key={user._id}
+                className="flex gap-x-3 justify-between items-center px-4 py-2.5 hover:bg-surface-hover transition-colors"
+              >
+                <div className="flex gap-x-3 items-center min-w-0">
                   <Avatar
                     src={user.profileImage}
                     name={user.username}
-                    className="h-10 w-10"
-                    shapeClass="rounded-full"
+                    className="h-9 w-9 text-sm"
+                    shapeClass={avatarShapeClass}
+                    borderClass="border border-primary-subtle"
                   />
-
-                  <p className="text-base font-medium">{user.username}</p>
+                  <p className="text-sm font-medium text-text-base truncate">
+                    {user.username}
+                  </p>
                 </div>
 
                 <Button
                   type="button"
                   size="sm"
                   onClick={() => addMember(user._id)}
-                  className="rounded-md px-4 bg-primary hover:bg-primary-hover text-white cursor-pointer"
+                  className="rounded-full px-4 h-8 bg-primary hover:bg-primary-hover text-white text-xs font-semibold cursor-pointer shrink-0"
                 >
                   Add
                 </Button>

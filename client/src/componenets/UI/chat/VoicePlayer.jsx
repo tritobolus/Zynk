@@ -70,7 +70,11 @@ export const VoicePlayer = ({ audioUrl, isMyMessage }) => {
       <button
         type="button"
         onClick={togglePlay}
-        className="w-9 h-9 rounded-full flex justify-center items-center flex-shrink-0 transition active:scale-95 shadow-xs cursor-pointer bg-primary text-white hover:bg-primary-hover"
+        className={`w-9 h-9 rounded-full flex justify-center items-center flex-shrink-0 transition active:scale-95 shadow-xs cursor-pointer ${
+          isMyMessage
+            ? "bg-white text-primary hover:bg-white/90"
+            : "bg-primary text-white hover:bg-primary-hover"
+        }`}
       >
         {isPlaying ? (
           <IoPause size={16} />
@@ -91,12 +95,18 @@ export const VoicePlayer = ({ audioUrl, isMyMessage }) => {
             onChange={handleSeek}
             className="w-full h-1.5 rounded-lg appearance-none cursor-pointer focus:outline-none"
             style={{
-              background: `linear-gradient(to right, var(--primary) ${progressPercent}%, #e2e8f0 ${progressPercent}%)`,
+              background: isMyMessage
+                ? `linear-gradient(to right, #ffffff ${progressPercent}%, rgba(255,255,255,0.35) ${progressPercent}%)`
+                : `linear-gradient(to right, var(--primary) ${progressPercent}%, #e2e8f0 ${progressPercent}%)`,
             }}
           />
         </div>
 
-        <div className="flex justify-between items-center text-[10px] opacity-80 font-medium">
+        <div
+          className={`flex justify-between items-center text-[10px] font-medium ${
+            isMyMessage ? "text-white/85" : "text-text-muted"
+          }`}
+        >
           <div className="flex items-center gap-x-1">
             <IoMic className="text-xs" />
             <span>{formatTime(currentTime)}</span>

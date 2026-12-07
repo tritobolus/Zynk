@@ -41,19 +41,34 @@ export const Layout = () => {
   }, [auth]);
 
   useEffect(() => {
-    if (loginUser?.activestatus == true) {
-      socket.emit("user-online", loginUser._id);
-    }
-    if (loginUser?.activestatus == false) {
-      socket.emit("user-offline", loginUser._id);
-    }
-  }, [loginUser?.activestatus]);
+    if (!loginUser?._id) return;
+
+    const syncPresence = () => {
+      if (loginUser.activestatus === true) {
+        socket.emit("user-online", loginUser._id);
+      } else if (loginUser.activestatus === false) {
+        socket.emit("user-offline", loginUser._id);
+      }
+    };
+
+    syncPresence();
+    socket.on("connect", syncPresence);
+
+    return () => {
+      socket.off("connect", syncPresence);
+    };
+  }, [loginUser?.activestatus, loginUser?._id]);
 
   useEffect(() => {
-    socket.on("online-users", (users) => {
+    const handleOnlineUsers = (users) => {
       setOnlineUsers(users);
-    });
-  }, []);
+    };
+
+    socket.on("online-users", handleOnlineUsers);
+    return () => {
+      socket.off("online-users", handleOnlineUsers);
+    };
+  }, [setOnlineUsers]);
 
   // update my state when i block any one
   useEffect(() => {
