@@ -86,10 +86,15 @@ export const ChatInput = ({
   }, [currentRightWindow, currentRightWindowType, userId, loginUser]);
 
   return (
-    <div className="flex gap-x-4 justify-center items-center bg-surface border-t border-border-color px-4 py-3 transition-all duration-500">
+    <div className="flex gap-x-2.5 justify-center items-center bg-surface border-t border-border-color px-3.5 py-2.5 transition-all duration-300">
       {/* attachment */}
-      <label className={`${isRecording && "hidden"} cursor-pointer`}>
-        <ImAttachment size={20} className="text-text-muted" />
+      <label
+        className={`${
+          isRecording && "hidden"
+        } h-9 w-9 rounded-full flex items-center justify-center hover:bg-surface-2 text-text-muted hover:text-primary cursor-pointer transition-colors shrink-0`}
+        title="Attach image"
+      >
+        <ImAttachment size={18} />
         <input
           type="file"
           accept="image/*"
@@ -101,32 +106,32 @@ export const ChatInput = ({
       {/* input */}
       <div className="relative w-full">
         {attachment ? (
-          <div className="flex gap-x-5 items-center px-2">
+          <div className="flex gap-x-3 items-center px-3 py-1 bg-input-bg rounded-full">
             <img
               src={URL.createObjectURL(attachment)}
               alt="preview"
-              className="h-10"
+              className="h-8 w-8 rounded-md object-cover"
             />
             <MdOutlineClose
               className="hover:cursor-pointer text-text-base animation"
-              size={25}
+              size={20}
               onClick={() => {
                 setAttachment(null);
               }}
             />
             {isMediaLoding && (
-              <p className="text-red-500">wait image is sending...</p>
+              <p className="text-xs text-primary font-medium">Uploading image...</p>
             )}
           </div>
         ) : isRecording ? (
-          <div className="flex gap-x-5 items-center">
+          <div className="flex gap-x-4 items-center px-3 h-10 bg-input-bg rounded-full">
             <span className="animate-pulse">🔴</span>
-            <p className="text-text-base">{formatTime(recordingTime)}</p>
+            <p className="text-sm font-medium text-text-base">{formatTime(recordingTime)}</p>
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              className="text-red-500 hover:text-red-600 cursor-pointer"
+              className="text-red-500 hover:text-red-600 cursor-pointer ml-auto"
               onClick={() => stopRecording(true)}
             >
               Cancel
@@ -148,7 +153,7 @@ export const ChatInput = ({
                 }
               }
             }}
-            className="rounded-full h-10 w-full px-6 pr-10 border-0 shadow-none bg-input-bg text-text-base focus-visible:ring-1 focus-visible:ring-primary"
+            className="rounded-full h-10 w-full px-4 pr-10 border border-border-color shadow-none bg-surface text-sm text-text-base placeholder:text-text-dim focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary-subtle"
           />
         )}
 
@@ -160,13 +165,13 @@ export const ChatInput = ({
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  className={`absolute right-2.5 top-2 rounded-full cursor-pointer ${
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 rounded-full cursor-pointer ${
                     isEmoji ? "text-primary font-semibold" : "text-text-muted"
                   }`}
                 />
               }
             >
-              <BsEmojiSmile size={20} />
+              <BsEmojiSmile size={19} />
             </PopoverTrigger>
             <PopoverContent
               side="top"

@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const linkifyText = (text) => {
+const linkifyText = (text, isMyMessage = false) => {
   if (!text) return "";
   const urlRegex = /(https?:\/\/[^\s]+)/g;
   return text.split(urlRegex).map((part, index) => {
@@ -35,7 +35,11 @@ const linkifyText = (text) => {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline break-all font-medium text-primary hover:text-primary-dark"
+          className={`underline break-all font-medium ${
+            isMyMessage
+              ? "text-white hover:text-white/80"
+              : "text-primary hover:text-primary-dark"
+          }`}
         >
           {part}
         </a>
@@ -94,19 +98,19 @@ export const MessageItem = ({
 
   let bubbleShape = "";
   if (!isPrevSameSender && !isNextSameSender) {
-    bubbleShape = "rounded-xl mt-2";
+    bubbleShape = "rounded-2xl mt-2";
   } else if (!isPrevSameSender && isNextSameSender) {
     bubbleShape = isMyMessage
-      ? "rounded-t-xl rounded-bl-xl rounded-b"
-      : "rounded-t-xl rounded-br-xl rounded-b";
+      ? "rounded-2xl rounded-br-md mt-2"
+      : "rounded-2xl rounded-bl-md mt-2";
   } else if (isPrevSameSender && isNextSameSender) {
     bubbleShape = isMyMessage
-      ? "rounded-l-xl rounded-t rounded-br"
-      : "rounded-r-xl rounded-t rounded-bl";
+      ? "rounded-l-2xl rounded-r-md"
+      : "rounded-r-2xl rounded-l-md";
   } else if (isPrevSameSender && !isNextSameSender) {
     bubbleShape = isMyMessage
-      ? "rounded-b-xl rounded-l-xl rounded-t"
-      : "rounded-b-xl rounded-r-xl rounded-t";
+      ? "rounded-2xl rounded-tr-md"
+      : "rounded-2xl rounded-tl-md";
   }
 
   const senderUser = users?.find((u) => u._id == message.senderId);
@@ -148,7 +152,7 @@ export const MessageItem = ({
             variant="ghost"
             size="icon-xs"
             title="React"
-            className="opacity-0 group-hover:opacity-100 data-[popup-open]:opacity-100 transition-opacity rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
+            className="opacity-0 group-hover:opacity-100 data-popup-open:opacity-100 transition-opacity rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
           />
         }
       >
@@ -205,14 +209,16 @@ export const MessageItem = ({
           className={
             isEmojiOnly
               ? `relative max-w-xs flex flex-col ${
-                  isMyMessage ? "items-end mr-2" : "items-start ml-2"
+                  isMyMessage ? "items-end" : "items-start"
                 } ${prevMessage?.senderId !== message.senderId ? "mt-2" : ""}`
-              : `relative shadow-sm text-sm max-w-xs ${
+              : `relative shadow-xs text-sm max-w-[78%] sm:max-w-sm ${
                   message.isMedia
-                    ? "p-1.5 bg-bubble-out mr-2"
+                    ? isMyMessage
+                      ? "p-1.5 bg-bubble-out"
+                      : "p-1.5 bg-surface border border-border-color"
                     : isMyMessage
-                    ? "bg-bubble-out text-bubble-out-text mr-2 px-4 py-2 pb-2 pr-14"
-                    : "bg-bubble-in text-bubble-in-text ml-2 px-4 py-2 pr-14 pb-2"
+                    ? "bg-bubble-out text-bubble-out-text px-3.5 py-2"
+                    : "bg-bubble-in text-bubble-in-text border border-bubble-in-border px-3.5 py-2"
                 } ${bubbleShape} ${
                   prevMessage?.senderId !== message.senderId ? "mt-2" : ""
                 }`
@@ -220,7 +226,11 @@ export const MessageItem = ({
         >
           {/* Forwarded label */}
           {message.isForwarded && (
-            <div className="flex items-center gap-x-1 text-[11px] italic font-medium mb-1 text-text-muted">
+            <div
+              className={`flex items-center gap-x-1 text-[11px] italic font-medium mb-1 ${
+                isMyMessage ? "text-white/80" : "text-text-muted"
+              }`}
+            >
               <IoArrowRedo className="text-xs" />
               <span>Forwarded</span>
             </div>
@@ -238,49 +248,16 @@ export const MessageItem = ({
           {/* Content */}
           {isEmojiOnly ? (
             <>
-              <div className={`select-none leading-none select-all ${emojiSizeClass}`}>
+              <div className={`select-none leading-none ${emojiSizeClass}`}>
                 {message.message}
               </div>
               <div
-                className={`mt-1 px-2.5 py-0.5 rounded-full text-[9px] flex items-center gap-x-1 shadow-xs ${
+                className={`mt-1 px-2.5 py-0.5 rounded-full text-[10px] flex items-center gap-x-1 shadow-xs ${
                   isMyMessage
                     ? "bg-bubble-out text-bubble-out-text"
-                    : "bg-bubble-in text-bubble-in-text"
+                    : "bg-bubble-in text-bubble-in-text border border-bubble-in-border"
                 }`}
               >
-                <span>
-                  {new Date(message.createdAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-                {isMyMessage && (
-                  <IoCheckmarkDoneSharp
-                    className={`text-[10px] ${
-                      currentRightWindowType === "group"
-                        ? isGroupAllSeen
-                          ? "text-seen-tick"
-                          : "text-text-dim"
-                        : message.isSeen
-                        ? "text-seen-tick"
-                        : "text-text-dim"
-                    }`}
-                  />
-                )}
-              </div>
-            </>
-          ) : message.isMedia ? (
-            <div
-              onClick={() => setSelectedImage(message.message)}
-              className="relative overflow-hidden rounded-lg cursor-pointer group/img max-w-[260px] sm:max-w-xs"
-            >
-              <img
-                src={message.message}
-                alt="attachment"
-                className="w-full max-h-64 object-cover rounded-lg transition duration-300"
-              />
-              <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/10 transition" />
-              <div className="absolute bottom-1.5 right-1.5 bg-black/55 backdrop-blur-xs text-white text-[9px] px-2 py-0.5 rounded-md flex items-center gap-x-1 shadow-sm">
                 <span>
                   {new Date(message.createdAt).toLocaleTimeString([], {
                     hour: "2-digit",
@@ -292,10 +269,43 @@ export const MessageItem = ({
                     className={`text-xs ${
                       currentRightWindowType === "group"
                         ? isGroupAllSeen
-                          ? "text-seen-tick"
+                          ? "text-sky-200"
+                          : "text-white/60"
+                        : message.isSeen
+                        ? "text-sky-200"
+                        : "text-white/60"
+                    }`}
+                  />
+                )}
+              </div>
+            </>
+          ) : message.isMedia ? (
+            <div
+              onClick={() => setSelectedImage(message.message)}
+              className="relative overflow-hidden rounded-xl cursor-pointer group/img max-w-65 sm:max-w-xs"
+            >
+              <img
+                src={message.message}
+                alt="attachment"
+                className="w-full max-h-64 object-cover rounded-xl transition duration-300"
+              />
+              <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/10 transition" />
+              <div className="absolute bottom-2 right-2 bg-black/60 backdrop-blur-xs text-white text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-x-1 shadow-sm">
+                <span>
+                  {new Date(message.createdAt).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+                {isMyMessage && (
+                  <IoCheckmarkDoneSharp
+                    className={`text-xs ${
+                      currentRightWindowType === "group"
+                        ? isGroupAllSeen
+                          ? "text-sky-300"
                           : "text-gray-300"
                         : message.isSeen
-                        ? "text-seen-tick"
+                        ? "text-sky-300"
                         : "text-gray-300"
                     }`}
                   />
@@ -305,36 +315,17 @@ export const MessageItem = ({
           ) : message.isAudio ? (
             <VoicePlayer audioUrl={message.message} isMyMessage={isMyMessage} />
           ) : (
-            <p className="break-words">{linkifyText(message.message)}</p>
-          )}
-
-          {/* Bubble tail */}
-          {!isEmojiOnly && (
-            <div
-              className={`absolute top-0 rounded-t-md h-3 w-5 ${
-                message.senderId === userId
-                  ? `bg-bubble-out rounded-l-xl mr-2 ${
-                      messages[index - 1] &&
-                      messages[index - 1].senderId === userId
-                        ? "hidden"
-                        : "-right-4 rounded-br-3xl"
-                    }`
-                  : `bg-bubble-in rounded-r-xl ml-2 ${
-                      messages[index - 1] &&
-                      messages[index - 1].senderId == message.senderId
-                        ? "hidden"
-                        : "-left-4 rounded-bl-3xl"
-                    }`
-              }`}
-            />
+            <p className="wrap-break-word leading-relaxed">
+              {linkifyText(message.message, isMyMessage)}
+            </p>
           )}
 
           {/* Timestamp + ticks (non-media) */}
           {!message.isMedia && !isEmojiOnly && (
-            <div className="absolute bottom-0 right-2 flex items-center gap-x-1">
+            <div className="mt-1 flex items-center justify-end gap-x-1">
               <p
-                className={`text-[9px] ${
-                  isMyMessage ? "text-text-muted" : "text-text-dim"
+                className={`text-[10px] leading-none ${
+                  isMyMessage ? "text-white/80" : "text-text-dim"
                 }`}
               >
                 {new Date(message.createdAt).toLocaleTimeString([], {
@@ -347,11 +338,11 @@ export const MessageItem = ({
                   className={`text-xs ${
                     currentRightWindowType === "group"
                       ? isGroupAllSeen
-                        ? "text-seen-tick"
-                        : "text-text-dim"
+                        ? "text-sky-200"
+                        : "text-white/60"
                       : message.isSeen
-                      ? "text-seen-tick"
-                      : "text-text-dim"
+                      ? "text-sky-200"
+                      : "text-white/60"
                   }`}
                 />
               )}
@@ -410,7 +401,7 @@ export const MessageItem = ({
                   variant="ghost"
                   size="icon-xs"
                   title="Options"
-                  className="opacity-0 group-hover:opacity-100 data-[popup-open]:opacity-100 transition-opacity rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
+                  className="opacity-0 group-hover:opacity-100 data-popup-open:opacity-100 transition-opacity rounded-full hover:bg-sidebar-hover text-text-muted hover:text-text-base cursor-pointer"
                 />
               }
             >

@@ -190,7 +190,7 @@ export const ForwardModal = ({ messageToForward, onClose }) => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search contacts or groups..."
-              className="w-full py-2 pl-9 pr-4 text-sm rounded-xl border-border-color bg-input-bg text-text-base focus-visible:border-primary focus-visible:ring-primary-subtle"
+              className="w-full h-9 py-2 pl-9 pr-4 text-sm rounded-xl"
             />
             <IoSearch className="absolute left-3 top-2.5 text-text-dim text-base" />
           </div>

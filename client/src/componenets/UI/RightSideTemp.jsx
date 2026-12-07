@@ -1,54 +1,25 @@
-import React from 'react';
+import React from "react";
+import { Card } from "@/components/ui/card";
 
 export const RightSideTemp = () => {
   return (
-    <div style={{
-      flex: 1,
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
-      alignItems: 'center',
-      padding: '2rem',
-      textAlign: 'center',
-      gap: '1.5rem'
-    }}>
-      {/* Chat Icon */}
-      <div className="w-20 h-20 rounded-xl text-6xl bg-primary flex items-center justify-center text-white font-medium mb-3">
-        Z
-      </div>
+    <div className="flex-1 flex flex-col justify-center items-center p-8 text-center">
+      <Card className="rounded-3xl bg-surface ring-1 ring-border-color px-10 py-10 shadow-xs max-w-sm w-full flex flex-col items-center gap-4">
+        <div className="w-16 h-16 rounded-2xl text-4xl bg-primary flex items-center justify-center text-white font-bold shadow-xs">
+          Z
+        </div>
 
-      {/* Main Heading */}
-      <div>
-        <h1 style={{
-          fontSize: '2.5rem',
-          fontWeight: 600,
-          margin: '0 0 0.5rem 0',
-          color: 'var(--text-base)',
-          letterSpacing: '-0.5px'
-        }}>
-          Welcome to <span style={{ color: 'var(--primary)' }}>Zynk</span>
-        </h1>
-      </div>
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-bold text-text-base tracking-tight">
+            Welcome to <span className="text-primary">Zynk</span>
+          </h1>
+          <p className="text-sm text-text-muted leading-relaxed">
+            Select a conversation from the sidebar to start messaging
+          </p>
+        </div>
 
-      {/* Description */}
-      <p style={{
-        fontSize: '1rem',
-        color: 'var(--text-muted)',
-        margin: 0,
-        maxWidth: '300px',
-        lineHeight: 1.6
-      }}>
-        Select a conversation from the sidebar to start messaging
-      </p>
-
-      {/* Subtle decorative line */}
-      <div style={{
-        width: '60px',
-        height: '3px',
-        background: 'var(--primary)',
-        borderRadius: '2px',
-        marginTop: '0.5rem'
-      }}></div>
+        <div className="w-12 h-1 bg-primary rounded-full mt-1" />
+      </Card>
     </div>
   );
 };

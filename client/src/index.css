@@ -67,8 +67,8 @@
 ═══════════════════════════════════════════════════ */
 :root {
   /* ── Brand Blue Scale (10% Accent) ── */
-  --primary:           #2563eb;   /* Blue-600 — primary actions, send button, active tabs */
-  --primary-hover:     #1d4ed8;   /* Blue-700 — hover state */
+  --primary:           #0b57d0;   /* Royal Blue — primary actions, outgoing bubbles, active tabs */
+  --primary-hover:     #0846ab;   /* Deeper Blue — hover state */
   --primary-light:     #eff6ff;   /* Blue-50  — subtle bg, active rows */
   --primary-subtle:    #dbeafe;   /* Blue-100 — tinted surfaces, focus rings */
   --primary-dark:      #1e3a8a;   /* Blue-900 — text on light blue bg */
@@ -76,8 +76,8 @@
 
   /* ── Application Surfaces (60% Neutral Canvas) ── */
   --app-bg:            #f8fafc;   /* Slate-50  — auth canvas & outermost bg */
-  --sidebar:           #ffffff;   /* White     — left sidebar & right profile drawer */
-  --sidebar-hover:     #f8fafc;   /* Slate-50  — row hover */
+  --sidebar:           #f8fafc;   /* Slate-50  — left sidebar & right profile drawer canvas */
+  --sidebar-hover:     #f1f5f9;   /* Slate-100 — row hover */
   --sidebar-active:    #eff6ff;   /* Blue-50   — selected conversation */
   --chat-bg:           #f8fafc;   /* Slate-50  — message area background */
   --surface:           #ffffff;   /* White     — header, input bar, cards, modals */
@@ -86,10 +86,10 @@
   --input-bg:          #f1f5f9;   /* Slate-100 — input fields at rest */
 
   /* ── Chat Bubbles (30% Supporting Structure) ── */
-  /* Outgoing: soft ice-blue — readable, never oversaturated */
-  --bubble-out:        #eff6ff;   /* Blue-50  */
-  --bubble-out-text:   #172554;   /* Blue-950 — high contrast on blue-50 */
-  --bubble-out-border: #bfdbfe;   /* Blue-200 */
+  /* Outgoing: solid royal blue with crisp white text */
+  --bubble-out:        #0b57d0;
+  --bubble-out-text:   #ffffff;
+  --bubble-out-border: #0b57d0;
 
   /* Incoming: clean white */
   --bubble-in:         #ffffff;
@@ -131,15 +131,15 @@
   --destructive-foreground:  #ffffff;
   --border:                  #e2e8f0;
   --input:                   #e2e8f0;
-  --ring:                    #2563eb;
+  --ring:                    #0b57d0;
   --radius:                  0.625rem;
   --sidebar-foreground:      #0f172a;
-  --sidebar-primary:         #2563eb;
+  --sidebar-primary:         #0b57d0;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent:          #eff6ff;
   --sidebar-accent-foreground: #1e3a8a;
   --sidebar-border:          #e2e8f0;
-  --sidebar-ring:            #2563eb;
+  --sidebar-ring:            #0b57d0;
 }
 
 /* ═══════════════════════════════════════════════════
@@ -201,6 +201,9 @@ input, button, textarea, select {
 .hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @theme inline {

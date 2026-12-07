@@ -120,7 +120,7 @@ export const ChatHeader = ({
 
   return (
     <>
-      <div className="flex justify-between items-center bg-surface border-border-color border-b-2 shadow-xl p-2 gap-x-2 transition-all duration-500">
+      <div className="flex justify-between items-center bg-surface border-border-color border-b px-3 py-2.5 gap-x-2 transition-all duration-300">
         {/* Mobile Full-Width Search Mode */}
         {isSearchOpen && (
           <div className="flex md:hidden items-center gap-x-2 flex-1">
@@ -132,10 +132,10 @@ export const ChatHeader = ({
                 setSearchMessageQuery("");
                 setIsSearchOpen(false);
               }}
-              className="rounded-full hover:bg-sidebar-hover text-text-base shrink-0 cursor-pointer"
+              className="h-9 w-9 rounded-full bg-primary-light hover:bg-primary-subtle text-primary shrink-0 cursor-pointer"
               title="Close search"
             >
-              <IoArrowBack size={20} />
+              <IoArrowBack size={18} />
             </Button>
             <Input
               type="text"
@@ -143,7 +143,7 @@ export const ChatHeader = ({
               placeholder="Search messages..."
               value={searchMessageQuery}
               onChange={(e) => setSearchMessageQuery(e.target.value)}
-              className="w-full h-9 px-3 rounded-full text-sm bg-input-bg text-text-base placeholder:text-text-dim border-border-color focus-visible:border-primary focus-visible:ring-primary-subtle"
+              className="w-full h-9 px-4 rounded-full text-sm"
             />
             {searchMessageQuery && (
               <Button
@@ -161,7 +161,7 @@ export const ChatHeader = ({
 
         {/* Left: Back (mobile) + Avatar + Name + Status */}
         <div
-          className={`flex items-center gap-x-1.5 min-w-0 flex-1 ${
+          className={`flex items-center gap-x-2.5 min-w-0 flex-1 ${
             isSearchOpen ? "hidden md:flex" : "flex"
           }`}
         >
@@ -171,16 +171,16 @@ export const ChatHeader = ({
               variant="ghost"
               size="icon"
               onClick={onBack}
-              className="md:hidden rounded-full hover:bg-sidebar-hover text-text-base shrink-0 cursor-pointer"
+              className="md:hidden h-9 w-9 rounded-full bg-primary-light hover:bg-primary-subtle text-primary shrink-0 cursor-pointer"
               title="Back to chats"
             >
-              <IoArrowBack size={20} />
+              <IoArrowBack size={18} />
             </Button>
           )}
 
           <div
             onClick={() => setShowProfile(!showProfile)}
-            className="flex items-center gap-x-2 hover:cursor-pointer min-w-0 flex-1"
+            className="flex items-center gap-x-2.5 hover:cursor-pointer min-w-0 flex-1"
           >
             <Avatar
               src={user?.profileImage}
@@ -190,33 +190,34 @@ export const ChatHeader = ({
                   : user?.groupName
               }
               shapeClass={avatarShapeClass}
-              className="h-11 w-11 md:h-12 md:w-12 text-base hover:scale-105 transition shrink-0"
+              borderClass="border-2 border-primary-subtle"
+              className="h-10 w-10 text-sm shrink-0"
             />
             <div className="flex flex-col leading-tight min-w-0">
-              <p className="text-text-base font-bold truncate transition-all duration-500">
+              <p className="text-text-base text-[15px] font-semibold truncate">
                 {currentRightWindowType === "private"
                   ? user?.username
                   : user?.groupName}
               </p>
               {currentRightWindowType === "private" ? (
-                <div className="text-xs md:text-sm">
+                <div className="text-xs">
                   {isTyping ? (
-                    <p className="text-emerald-500 font-medium italic">typing...</p>
+                    <p className="text-emerald-600 font-medium italic">typing...</p>
                   ) : onlineUsers?.includes(user?._id) ? (
-                    <p className="text-green-500">Online</p>
+                    <p className="text-green-600 font-medium">Online</p>
                   ) : (
                     <p className="text-text-muted">Offline</p>
                   )}
                 </div>
               ) : (
-                <div className="text-xs md:text-sm min-w-0">
+                <div className="text-xs min-w-0">
                   {isGroupTyping ? (
-                    <p className="text-emerald-500 font-medium italic truncate">
+                    <p className="text-emerald-600 font-medium italic truncate">
                       {typingNames.join(", ")}{" "}
                       {typingNames.length === 1 ? "is" : "are"} typing...
                     </p>
                   ) : (
-                    <p className="text-xs md:text-sm text-text-muted truncate">
+                    <p className="text-xs text-text-muted truncate">
                       {user?.members
                         ?.map((memberId) => users?.find((u) => u._id === memberId)?.username)
                         .filter(Boolean)
@@ -231,7 +232,7 @@ export const ChatHeader = ({
 
         {/* Right: Search + 3-dot menu */}
         <div
-          className={`items-center gap-x-1 pr-1 shrink-0 ${
+          className={`items-center gap-x-1 shrink-0 ${
             isSearchOpen ? "hidden md:flex" : "flex"
           }`}
         >
@@ -245,7 +246,7 @@ export const ChatHeader = ({
               placeholder="Search messages..."
               value={searchMessageQuery}
               onChange={(e) => setSearchMessageQuery(e.target.value)}
-              className="w-full h-8 px-3 rounded-full text-sm bg-input-bg text-text-base placeholder:text-text-dim border-border-color focus-visible:border-primary focus-visible:ring-primary-subtle"
+              className="w-full h-8 px-3 rounded-full text-sm"
             />
           </div>
 
@@ -257,13 +258,13 @@ export const ChatHeader = ({
               if (isSearchOpen) setSearchMessageQuery("");
               setIsSearchOpen(!isSearchOpen);
             }}
-            className="rounded-full hover:bg-sidebar-hover text-text-base cursor-pointer"
+            className="h-9 w-9 rounded-full hover:bg-surface-2 text-text-secondary cursor-pointer"
             title="Search messages"
           >
             {isSearchOpen ? (
               <IoCloseOutline size={20} />
             ) : (
-              <IoSearchOutline size={20} />
+              <IoSearchOutline size={19} />
             )}
           </Button>
 
@@ -274,12 +275,12 @@ export const ChatHeader = ({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="rounded-full hover:bg-sidebar-hover text-text-base cursor-pointer"
+                  className="h-9 w-9 rounded-full hover:bg-surface-2 text-text-secondary cursor-pointer"
                   title="More options"
                 />
               }
             >
-              <IoEllipsisVertical size={20} />
+              <IoEllipsisVertical size={18} />
             </DropdownMenuTrigger>
 
             <DropdownMenuContent

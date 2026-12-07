@@ -6,16 +6,16 @@ import { Badge } from "@/components/ui/badge";
 const MessageSkeleton = () => (
   <div className="space-y-4 px-2 py-4">
     <div className="flex justify-start">
-      <Skeleton className="h-10 w-48 bg-surface-2 rounded-xl" />
+      <Skeleton className="h-10 w-48 bg-surface border border-border-color rounded-2xl" />
     </div>
     <div className="flex justify-end">
-      <Skeleton className="h-12 w-64 bg-primary-light rounded-xl" />
+      <Skeleton className="h-12 w-64 bg-primary/20 rounded-2xl" />
     </div>
     <div className="flex justify-start">
-      <Skeleton className="h-8 w-36 bg-surface-2 rounded-xl" />
+      <Skeleton className="h-8 w-36 bg-surface border border-border-color rounded-2xl" />
     </div>
     <div className="flex justify-end">
-      <Skeleton className="h-10 w-44 bg-primary-light rounded-xl" />
+      <Skeleton className="h-10 w-44 bg-primary/20 rounded-2xl" />
     </div>
   </div>
 );
