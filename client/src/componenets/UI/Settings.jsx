@@ -133,8 +133,8 @@ export const Settings = () => {
   return (
     <div className="h-dvh bg-sidebar flex flex-col text-text-base">
       {/* Header (leaves room on left for LeftSide profile pill) */}
-      <div className="h-[60px] px-4 flex items-center justify-between shrink-0 border-b border-border-subtle bg-surface">
-        <div className="w-[72px] shrink-0" />
+      <div className="h-15 px-4 flex items-center justify-between shrink-0 border-b border-border-subtle bg-surface">
+        <div className="w-18 shrink-0" />
         <h2 className="text-base font-bold text-text-base">Settings</h2>
         <Button
           type="button"
@@ -300,7 +300,7 @@ export const Settings = () => {
                     >
                       {isActive && !isLoading && (
                         <span className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-primary text-white flex items-center justify-center ring-2 ring-surface">
-                          <Check className="size-2.5 stroke-[3]" />
+                          <Check className="size-2.5 stroke-3" />
                         </span>
                       )}
                       {isLoading && (

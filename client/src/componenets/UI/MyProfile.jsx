@@ -110,7 +110,7 @@ export const MyProfile = () => {
     <>
       <div className="flex flex-col text-text-base bg-sidebar h-dvh">
         {/* Header (leaves room on left for LeftSide profile pill) */}
-        <div className="h-[60px] px-4 flex items-center justify-center shrink-0 border-b border-border-subtle bg-surface">
+        <div className="h-15 px-4 flex items-center justify-center shrink-0 border-b border-border-subtle bg-surface">
           <h2 className="text-base font-bold text-text-base">My Profile</h2>
         </div>
 

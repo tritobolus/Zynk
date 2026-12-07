@@ -138,7 +138,7 @@ export const ChatListItem = ({
           </div>
 
           {unreadCount > 0 && (
-            <Badge className="bg-primary text-white text-[11px] font-semibold px-1.5 py-0 h-[18px] min-w-[18px] justify-center rounded-full shrink-0 border-0">
+            <Badge className="bg-primary text-white text-[11px] font-semibold px-1.5 py-0 h-4.5 min-w-4.5 justify-center rounded-full shrink-0 border-0">
               {unreadCount}
             </Badge>
           )}

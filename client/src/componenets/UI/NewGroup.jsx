@@ -57,8 +57,8 @@ export const NewGroup = () => {
   return (
     <div className="flex flex-col h-dvh bg-sidebar text-text-base">
       {/* Header (leaves room on left for LeftSide profile pill) */}
-      <div className="h-[60px] px-4 flex items-center justify-between shrink-0 border-b border-border-subtle bg-surface">
-        <div className="w-[72px] shrink-0" />
+      <div className="h-15 px-4 flex items-center justify-between shrink-0 border-b border-border-subtle bg-surface">
+        <div className="w-18 shrink-0" />
         <h1 className="text-base font-bold text-text-base">New Group</h1>
         <Badge className="bg-primary-light text-primary border-0 rounded-full px-2.5 h-6 text-xs font-semibold shrink-0">
           {selectedUsers.length} selected
